@@ -432,6 +432,7 @@ canvas{width:100%;aspect-ratio:16/9;border-radius:16px;background:#14161b;border
             me.up = true; retry = 1000;
             ping = setInterval(function(){ try { ws.send(new Uint8Array([0xC0, 0])); } catch(x){} }, 20000);
             var w = me.wait; me.wait = []; w.forEach(function(f){ f(); });
+            Object.keys(pending).forEach(function(id){ var b = pending[id].bytes; if (b) try { me.send(BASE + '/in', b); } catch(x){} });
             netChanged();
           } else if (type === 3) {
             var tl = (body[0] << 8) | body[1], topic = new TextDecoder().decode(body.subarray(2, 2 + tl));
@@ -477,6 +478,7 @@ canvas{width:100%;aspect-ratio:16/9;border-radius:16px;background:#14161b;border
     cmd.from = myName() || 'מישהו'; cmd.at = Date.now(); cmd.n = rid() + rid();
     return Promise.all([viaBroker(), enc(te.encode(JSON.stringify(cmd)))]).then(function(x){
       brokers.forEach(function(b){ if (b.up) try { b.send(BASE + '/in', x[1]); } catch(e) {} });
+      return x[1];
     });
   }
   function rawSendFile(cmd, bytes){ cmd.data = toB64(bytes); return rawSend(cmd); }
@@ -498,7 +500,12 @@ canvas{width:100%;aspect-ratio:16/9;border-radius:16px;background:#14161b;border
       var id = rid(); pending[id] = {res:res, rej:rej};
       setTimeout(function(){ if (pending[id]) { delete pending[id]; rej(new Error('timeout')); } }, 15000);
       var cmd = {t:'rpc', id:id, m:m, p:p, b:b||{}, params:params||{}};
-      (fileBytes ? rawSendFile(cmd, fileBytes) : rawSend(cmd)).catch(function(e){ delete pending[id]; rej(e); });
+      (fileBytes ? rawSendFile(cmd, fileBytes) : rawSend(cmd)).then(function(bytes){
+        if (!pending[id]) return;
+        pending[id].bytes = bytes;
+        // No answer yet? Repeat through every connected broker (the TV ignores copies it already handled).
+        setTimeout(function(){ if (pending[id]) brokers.forEach(function(x){ if (x.up) try { x.send(BASE + '/in', bytes); } catch(e) {} }); }, 2500);
+      }).catch(function(e){ delete pending[id]; rej(e); });
     });
   }
   // Connection line while away: server reachable? TV online?
