@@ -139,7 +139,8 @@ canvas{width:100%;aspect-ratio:16/9;border-radius:16px;background:#14161b;border
 
   <div id="nokey" class="card hidden">
     <b>צריך לסרוק את הקוד מהטלוויזיה</b>
-    <p class="small">בטלוויזיה: מסך הבית ← אריח הריבועים ← סורקים במצלמה את הקוד <b>"מכל מקום"</b> (עובד גם בבית וגם בחוץ).</p>
+    <p class="small" id="nokeyLocal" style="display:none">הכתובת הזאת חסרה את קוד הגישה (החלק שמתחיל ב־<b>?k=</b>). בטלוויזיה: מסך הבית ← אריח הריבועים ← סורקים את הקוד <b>"בבית"</b>, או מעתיקים את הכתובת המלאה מהטלפון.</p>
+    <p class="small" id="nokeyCloud">בטלוויזיה: מסך הבית ← אריח הריבועים ← סורקים במצלמה את הקוד <b>"מכל מקום"</b> (עובד גם בבית וגם בחוץ).</p>
   </div>
 
   <!-- REMOTE -->
@@ -523,13 +524,16 @@ canvas{width:100%;aspect-ratio:16/9;border-radius:16px;background:#14161b;border
   function api(path, opts){
     opts = opts || {};
     if (CLOUD) {
-      if (!T || !SEC) { $('nokey').classList.remove('hidden'); return Promise.reject(new Error('key')); }
+      if (!T || !SEC) { $('nokey').classList.remove('hidden'); $('conn').textContent = 'חסר קוד גישה'; return Promise.reject(new Error('key')); }
       var body = {}; try { body = opts.body ? JSON.parse(opts.body) : {}; } catch(e) {}
       return rpc(opts.method || 'GET', path.split('?')[0], body).then(function(r){ return JSON.parse(new TextDecoder().decode(r.bytes)); });
     }
     opts.headers = Object.assign({'X-Key': K || ''}, opts.headers || {});
     return fetch(path, opts).then(function(r){
-      if (r.status === 403) { $('nokey').classList.remove('hidden'); throw new Error('key'); }
+      if (r.status === 403) {
+        $('nokey').classList.remove('hidden'); $('nokeyLocal').style.display = ''; $('nokeyCloud').style.display = 'none';
+        $('conn').textContent = 'חסר קוד גישה'; throw new Error('key');
+      }
       return r.json();
     });
   }
