@@ -579,6 +579,7 @@ canvas{width:100%;aspect-ratio:16/9;border-radius:16px;background:#14161b;border
       render();
     }).catch(function(e){
       if (e.message === 'key') return;
+      console.warn('load failed', e);
       $('dot').classList.remove('on');
       if (!CLOUD) { $('conn').textContent = 'לא מחובר – בדוק שהטלפון באותו Wi-Fi'; return; }
       var offline = brokers.some(function(b){ return b.st; }) && !brokers.some(function(b){ return b.st && b.st.online; });
