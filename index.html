@@ -472,9 +472,12 @@ canvas{width:100%;aspect-ratio:16/9;border-radius:16px;background:#14161b;border
   }
   document.addEventListener('visibilitychange', function(){ if (!document.hidden) startOut(); });
 
+  // Sent through every connected broker; the TV drops duplicates by nonce, so whichever path is faster wins.
   function rawSend(cmd){
-    cmd.from = myName() || 'מישהו'; cmd.at = Date.now();
-    return Promise.all([viaBroker(), enc(te.encode(JSON.stringify(cmd)))]).then(function(x){ x[0].send(BASE + '/in', x[1]); });
+    cmd.from = myName() || 'מישהו'; cmd.at = Date.now(); cmd.n = rid() + rid();
+    return Promise.all([viaBroker(), enc(te.encode(JSON.stringify(cmd)))]).then(function(x){
+      brokers.forEach(function(b){ if (b.up) try { b.send(BASE + '/in', x[1]); } catch(e) {} });
+    });
   }
   function rawSendFile(cmd, bytes){ cmd.data = toB64(bytes); return rawSend(cmd); }
 
