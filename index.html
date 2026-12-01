@@ -307,6 +307,12 @@ canvas{width:100%;aspect-ratio:16/9;border-radius:16px;background:#14161b;border
     <div class="list" id="otherList"></div>
 
     <div class="card" style="margin-top:20px">
+      <h2>הסדר של כל האפליקציות</h2>
+      <p class="small" style="margin-top:0">כך הן יופיעו במסך "כל האפליקציות" בטלוויזיה וכאן בלוח הבקרה.</p>
+      <div class="list" id="orderList"></div>
+    </div>
+
+    <div class="card" style="margin-top:20px">
       <h2>עדכונים אוטומטיים</h2>
       <div id="updStatus" style="font-size:15px"></div>
       <div id="updSetup" class="hidden">
@@ -314,7 +320,10 @@ canvas{width:100%;aspect-ratio:16/9;border-radius:16px;background:#14161b;border
         <input type="text" id="updToken" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false">
         <button class="primary" style="width:100%;margin-top:10px" id="updSave">שמור והפעל</button>
       </div>
-      <button style="width:100%;margin-top:10px" id="updCheck" class="hidden">בדוק עכשיו</button>
+      <div class="row" style="margin-top:10px">
+        <button class="grow hidden" id="updCheck">בדוק עכשיו</button>
+        <button class="grow" id="refreshBtn">רענן את הדף</button>
+      </div>
     </div>
   </section>
   <!-- TOOLS -->
@@ -562,6 +571,7 @@ canvas{width:100%;aspect-ratio:16/9;border-radius:16px;background:#14161b;border
     // apps
     renderPinned();
     renderUpdate(S.update);
+    renderOrder();
     var cs = $('clockStyles'); cs.innerHTML='';
     [['thin','דק'],['bold','מודגש'],['analog','אנלוגי']].forEach(function(o){
       var b=document.createElement('button'); b.className='chip'+(st.clockStyle===o[0]?' sel':''); b.textContent=o[1];
@@ -602,8 +612,11 @@ canvas{width:100%;aspect-ratio:16/9;border-radius:16px;background:#14161b;border
     });
   }
 
+  var loadedVersion = 0;
   function renderUpdate(u){
     if (!u) return;
+    if (!loadedVersion) loadedVersion = u.current;
+    else if (u.current > loadedVersion) { loadedVersion = u.current; toast('הותקנה גרסה ' + u.current + ' – מרענן'); setTimeout(function(){ location.reload(); }, 1500); }
     var line = 'גרסה ' + u.current + (u.latest > u.current ? ' · יש גרסה ' + u.latest : '') + (u.status ? ' · ' + u.status : '');
     $('updStatus').textContent = line;
     $('updSetup').classList.toggle('hidden', u.hasToken);
@@ -648,6 +661,20 @@ canvas{width:100%;aspect-ratio:16/9;border-radius:16px;background:#14161b;border
     var h = Math.floor(m/60), r = m % 60;
     return (h === 1 ? 'שעה' : h + ' שעות') + (r ? ' ו-' + r + ' דק׳' : '');
   }
+  function renderOrder(){
+    var ol = $('orderList'); if (!ol) return; ol.innerHTML='';
+    var order = S.apps.map(function(a){ return a.pkg; });
+    S.apps.forEach(function(a, i){
+      var d=document.createElement('div'); d.className='item';
+      d.innerHTML='<div class="ico" data-img="'+icon(a.pkg)+'"></div><div class="name">'+esc(a.label)+'</div>'+
+        '<button aria-label="הזז למעלה" '+(i===0?'disabled':'')+'>↑</button><button aria-label="הזז למטה" '+(i===order.length-1?'disabled':'')+'>↓</button>';
+      var bs=d.querySelectorAll('button');
+      bs[0].onclick=function(){ order.splice(i,1); order.splice(i-1,0,a.pkg); setOrder(order); };
+      bs[1].onclick=function(){ order.splice(i,1); order.splice(i+1,0,a.pkg); setOrder(order); };
+      ol.appendChild(d);
+    });
+  }
+  function setOrder(list){ post('/api/order', {order:list}).then(function(s){ S=s; render(); }); }
   function setPinned(list){ post('/api/pinned', {pinned:list}).then(function(s){ S=s; render(); }); }
   function save(obj){ post('/api/settings', obj).then(function(s){ S=s; render(); }); }
 
@@ -880,6 +907,7 @@ canvas{width:100%;aspect-ratio:16/9;border-radius:16px;background:#14161b;border
   }
 
   // ---- wiring ----
+  $('refreshBtn').onclick = function(){ location.reload(); };
   $('intervalSlider').oninput = function(e){ window._dragInterval = true; $('intervalVal').textContent = intervalLabel(INTERVALS[+e.target.value]); };
   $('intervalSlider').onchange = function(e){ window._dragInterval = false; save({intervalSec: INTERVALS[+e.target.value]}); };
   $('timerSlider').oninput = function(e){ window._dragTimer = true; $('timerVal').textContent = minutesLabel(+e.target.value); };
