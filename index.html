@@ -8,54 +8,121 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="טלוויזיה">
 <meta name="theme-color" content="#0f1115">
-<meta name="referrer" content="no-referrer">
+<link rel="apple-touch-icon" href="/icon.png">
 <title>טלוויזיה</title>
 <style>
-:root{--bg:#0f1115;--card:#1a1d23;--line:#2a2e36;--text:#f4f2ee;--dim:#9a9ca3;--accent:#f2b27e;--ink:#111317;--ok:#6cc47e;--blue:#8ab4f8;--bad:#ef8a7a}
+:root{--bg:#0f1115;--card:#1a1d23;--line:#2a2e36;--text:#f4f2ee;--dim:#9a9ca3;--accent:#f2b27e;--ink:#111317;--ok:#6cc47e;--bad:#ef8a7a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
-main{padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 92px);max-width:560px;margin:0 auto}
-h1{font-size:22px;margin:0;font-weight:600}
-h2{font-size:14px;margin:0 0 10px;color:var(--dim);font-weight:500}
+main{padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 96px);max-width:560px;margin:0 auto}
+h1{font-size:24px;margin:0;font-weight:600}
+h2{font-size:15px;margin:0 0 10px;color:var(--dim);font-weight:500}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.status{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--dim)}
+.dot{width:8px;height:8px;border-radius:4px;background:var(--dim)}
+.dot.on{background:var(--ok)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
-button{font:inherit;border-radius:14px;min-height:46px;padding:0 16px;background:var(--card);color:var(--text);border:1px solid var(--line);cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
-button.primary{background:var(--accent);color:var(--ink);border-color:var(--accent);font-weight:600}
-button:active{filter:brightness(.85)}
+button,.btn{font:inherit;border:0;border-radius:14px;min-height:46px;padding:0 16px;background:var(--card);color:var(--text);border:1px solid var(--line);cursor:pointer}
+button.primary,.btn.primary{background:var(--accent);color:var(--ink);border-color:var(--accent);font-weight:600}
+button:active{transform:scale(.98)}
 button:disabled{opacity:.5}
-.row{display:flex;gap:10px;flex-wrap:wrap}.grow{flex:1}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.grow{flex:1}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:40px;border-radius:20px;padding:0 14px;font-size:14px}
+.chip.sel{background:var(--text);color:var(--ink);border-color:var(--text);font-weight:600}
+.now{position:relative;height:190px;border-radius:16px;overflow:hidden;background:#222a3b;margin-bottom:12px}
+.now img{width:100%;height:100%;object-fit:cover;display:block}
+.now .empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:14px;text-align:center;padding:20px}
+.apps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.app{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;min-height:0;color:var(--text);font-size:13px}
+.app .art{width:100%;aspect-ratio:16/9;border-radius:12px;background:var(--card) center/contain no-repeat;border:1px solid var(--line)}
+.app span{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 10px;border-radius:14px;background:#15181d;border:1px solid #22262d}
+.item.on{background:#1f1b17;border-color:#3a3128}
+.item .ico{width:56px;height:32px;border-radius:7px;background:#23272e center/contain no-repeat;flex:none}
+.item .name{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.item button{min-height:40px;min-width:40px;padding:0 10px;border-radius:12px;font-size:15px}
+.thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.thumb{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#222a3b}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .tag{position:absolute;top:6px;right:6px;background:var(--text);color:var(--ink);font-size:11px;font-weight:700;padding:2px 7px;border-radius:9px}
+.thumb .del{position:absolute;bottom:6px;left:6px;min-height:30px;min-width:30px;padding:0;border-radius:15px;background:rgba(0,0,0,.6);border:0;font-size:14px}
+.toggle{display:flex;justify-content:space-between;align-items:center;min-height:50px;padding:0 4px;font-size:15px}
+.toggle input{width:24px;height:24px;accent-color:var(--accent)}
+input[type=url],input[type=text]{width:100%;font:inherit;font-size:15px;color:var(--text);background:#111318;border:1px solid var(--line);border-radius:12px;padding:12px;direction:ltr;text-align:left}
+.bar{height:8px;border-radius:4px;background:#23272e;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--accent)}
 .small{font-size:13px;color:var(--dim)}
-.hidden{display:none!important}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-.where{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--blue)}
-.status{display:flex;align-items:center;gap:10px;font-size:14px}
-.dot{width:8px;height:8px;border-radius:4px;background:var(--dim)}.dot.on{background:var(--ok)}
-textarea,input[type=text]{width:100%;font:inherit;font-size:16px;color:var(--text);background:#111318;border:1px solid var(--line);border-radius:12px;padding:12px;resize:none}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-.chip{min-height:36px;border-radius:18px;padding:0 12px;font-size:13px}
+.err{color:var(--bad);font-size:14px}
+ol{margin:6px 0 12px;padding-right:20px;font-size:14px;color:#d8d6d1}
+ol li{margin-bottom:4px}
+nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(15,17,21,.96);border-top:1px solid #22262d;padding-bottom:env(safe-area-inset-bottom);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+nav button{background:none;border:0;border-radius:0;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--dim);font-size:12px}
+nav button.sel{color:var(--accent);font-weight:600}
+nav svg{width:22px;height:22px}
+.pad{position:relative;width:min(78vw,300px);aspect-ratio:1;margin:8px auto 18px;border-radius:50%;background:var(--card);border:1px solid var(--line)}
+.pk{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.pad .pk{position:absolute;width:33%;height:33%;border:0;background:none;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;min-height:0}
+.pad .pk:active,.pad .pk.on{background:#2a2e36}
+.pad svg,.keys svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pad .up{top:2%;left:33.5%}.pad .down{bottom:2%;left:33.5%}.pad .left{left:2%;top:33.5%}.pad .right{right:2%;top:33.5%}
+.pad .ok{top:31%;left:31%;width:38%;height:38%;background:var(--accent)!important;color:var(--ink);font-weight:700;font-size:20px}
+.pad .ok:active,.pad .ok.on{filter:brightness(.85)}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.keys .pk{min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px}
+.keys svg{width:22px;height:22px}
+.pk.on{background:#2a2e36}
+.vol{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.vol .pk{flex:1;min-height:58px;font-size:28px;font-weight:300}
+.vol span{color:var(--dim);font-size:14px}
+.item .sm{min-height:36px;font-size:13px;padding:0 10px}
+.item .danger{color:var(--bad);border-color:#4a2a26}
+.slider{width:100%;accent-color:var(--accent);height:34px;margin:4px 0}
+.sval{font-size:22px;font-weight:600;color:var(--text)}
+.sw{position:relative;width:52px;height:32px;flex:none}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;border-radius:16px;background:#3a3e46;transition:background .2s}
+.sw span:before{content:"";position:absolute;top:3px;right:3px;width:26px;height:26px;border-radius:13px;background:#fff;transition:transform .2s}
+.sw input:checked+span{background:var(--ok)}
+.sw input:checked+span:before{transform:translateX(-20px)}
+.thumb{cursor:pointer}
+.favs{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 10px;margin:0 -2px 6px;scrollbar-width:none}
+.favs::-webkit-scrollbar{display:none}
+.fav{flex:none;width:86px;display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;padding:0;min-height:0;color:var(--dim);font-size:11px}
+.fav i{display:block;width:86px;height:48px;border-radius:11px;background:var(--card) center/cover no-repeat;border:1px solid var(--line)}
+.fav span{max-width:86px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.rtop{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.rbtn{width:50px;height:50px;min-height:0;border-radius:25px;padding:0;display:flex;align-items:center;justify-content:center}
+.rbtn svg,.rbig svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rbtn.power{color:var(--bad);border-color:#4a2a26}
+.modesw{margin-inline-start:auto;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--dim)}
+.touch{position:relative;height:min(78vw,300px);border-radius:28px;background:var(--card) radial-gradient(#2c3038 1px,transparent 1px) 0 0/18px 18px;border:1px solid var(--line);margin:4px 0 16px;touch-action:none;display:flex;align-items:center;justify-content:center}
+.thint{display:flex;flex-direction:column;align-items:center;gap:6px;color:#c9c7c2;font-size:14px;text-align:center;pointer-events:none}
+.tdot{width:52px;height:52px;border-radius:26px;border:2px solid var(--accent);transition:transform .12s}
+.touch.flash .tdot{transform:scale(1.25);background:rgba(242,178,126,.25)}
+.rbottom{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 66px;gap:10px;align-items:center}
+.rbig{min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;border-radius:20px;padding:0}
+.volpill{grid-row:span 1;height:132px;border-radius:33px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4px 0}
+.volpill button{width:56px;min-height:52px;height:52px;border:0;background:none;border-radius:26px;font-size:26px;font-weight:300;padding:0}
+.volpill span{font-size:10px;color:var(--dim)}
+.volpill button.on{background:#2a2e36}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
-.tile{min-height:88px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:14px}
+.tile{min-height:88px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:14px;background:var(--card);border:1px solid var(--line);color:var(--text);cursor:pointer}
 .tile svg{width:26px;height:26px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#15181d;border:1px solid #22262d;font-size:14px;margin-bottom:8px}
-.item span:first-child{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+textarea{width:100%;font:inherit;font-size:16px;color:var(--text);background:#111318;border:1px solid var(--line);border-radius:12px;padding:12px;resize:none}
 canvas{width:100%;aspect-ratio:16/9;border-radius:16px;background:#14161b;border:1px solid var(--line);touch-action:none;display:block}
 .swatches{display:flex;gap:10px;margin:12px 0}
-.sw{width:38px;height:38px;min-height:0;border-radius:19px;padding:0;border:1px solid var(--line)}
-.sw.sel{border:3px solid #fff}
+.swc{width:38px;height:38px;min-height:0;border-radius:19px;padding:0;border:1px solid var(--line)}
+.swc.sel{border:3px solid #fff}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:#111318;margin:10px 0}
 .seg button{min-height:38px;border:0;background:none;border-radius:10px;font-size:14px;color:#c9c7c2}
 .seg button.sel{background:var(--text);color:var(--ink);font-weight:600}
-.pad{position:relative;width:min(74vw,260px);aspect-ratio:1;margin:6px auto 16px;border-radius:50%;background:var(--card);border:1px solid var(--line)}
-.pad button{position:absolute;width:33%;height:33%;border:0;background:none;border-radius:50%;min-height:0;padding:0;display:flex;align-items:center;justify-content:center}
-.pad button:active{background:#2a2e36}
-.pad svg,.keys svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.pad .u{top:2%;left:33.5%}.pad .d{bottom:2%;left:33.5%}.pad .l{left:2%;top:33.5%}.pad .r{right:2%;top:33.5%}
-.pad .ok{top:31%;left:31%;width:38%;height:38%;background:var(--accent);color:var(--ink);font-weight:700;font-size:19px}
-.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
-.keys button{min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;padding:0}
-nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:1fr 1fr;background:rgba(15,17,21,.96);border-top:1px solid #22262d;padding-bottom:env(safe-area-inset-bottom);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-nav button{background:none;border:0;border-radius:0;min-height:62px;color:var(--dim);font-size:13px}
-nav button.sel{color:var(--accent);font-weight:600}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 80px);transform:translateX(-50%);background:var(--text);color:var(--ink);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.ritem{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#15181d;border:1px solid #22262d;font-size:14px;margin-bottom:8px}
+.ritem span:first-child{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hidden{display:none!important}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%);background:var(--text);color:var(--ink);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
 .toast.show{opacity:1}
 </style>
 </head>
@@ -63,262 +130,816 @@ nav button.sel{color:var(--accent);font-weight:600}
 <main>
   <div class="top">
     <div>
-      <h1 id="tvName">הטלוויזיה</h1>
-      <div class="where"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span>מחובר דרך האינטרנט</span></div>
+      <h1 id="name">הטלוויזיה</h1>
+      <div class="status"><span class="dot" id="dot"></span><span id="conn">מתחבר…</span></div>
     </div>
-  </div>
-
-  <div id="setup" class="card hidden">
-    <b>צריך לחבר את הטלפון לטלוויזיה</b>
-    <p class="small">בטלוויזיה: מסך הבית ← אריח הריבועים ← סורקים את הקוד <b>"מכל מקום"</b> במצלמה של הטלפון.</p>
   </div>
 
   <div id="homeNote" class="card hidden">
     <b>נראה שאתה בבית</b>
-    <p class="small" style="margin:6px 0 10px">עובר ללוח המהיר שמחובר ישירות לטלוויזיה…</p>
+    <p class="small" style="margin:6px 0 10px">עובר לחיבור הישיר לטלוויזיה (מהיר יותר)…</p>
     <button id="stayHere">להישאר כאן</button>
   </div>
 
-  <div id="nameCard" class="card hidden">
-    <h2>איך לחתום על ההודעות?</h2>
-    <div class="row"><input type="text" id="nameInput" placeholder="השם שלך" class="grow"><button class="primary" id="nameSave">שמור</button></div>
+  <div id="nokey" class="card hidden">
+    <b>צריך לסרוק את הקוד מהטלוויזיה</b>
+    <p class="small">בטלוויזיה: מסך הבית ← אריח הריבועים ← סורקים במצלמה את הקוד <b>"מכל מקום"</b> (עובד גם בבית וגם בחוץ).</p>
   </div>
 
-  <div class="card status"><span class="dot" id="dot"></span><span id="statusText" style="flex:1">בודק את הטלוויזיה…</span></div>
+  <!-- REMOTE -->
+  <section id="tab-remote">
+    <div id="remoteMsg" class="card hidden" style="font-size:14px"></div>
+
+    <div class="favs" id="favs"></div>
+
+    <div class="rtop">
+      <button class="pk rbtn power" data-k="223" aria-label="כיבוי מסך"><svg viewBox="0 0 24 24"><path d="M12 3v8M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button>
+      <button class="pk rbtn" data-k="178" aria-label="מקור"><svg viewBox="0 0 24 24"><path d="M3 12h12M11 8l4 4-4 4"/><path d="M15 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/></svg></button>
+      <button class="pk rbtn" data-k="164" aria-label="השתק"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M16 9l5 6M21 9l-5 6"/></svg></button>
+      <button class="rbtn" id="kbBtn" aria-label="הקלדה"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></button>
+      <label class="modesw" aria-label="מצב מגע"><span>מגע</span><span class="sw"><input type="checkbox" id="touchSw"><span></span></span></label>
+    </div>
+
+    <div class="card hidden" id="typeCard">
+      <form id="typeForm" class="row" autocomplete="off">
+        <input type="text" id="typeInput" dir="auto" enterkeyhint="send" placeholder="מה לחפש?" style="flex:1;direction:rtl;text-align:right">
+        <button class="primary" type="submit">שלח</button>
+      </form>
+      <div class="row" style="margin-top:10px">
+        <button class="pk grow" data-k="67" data-rep="1">⌫ מחק</button>
+        <button class="pk grow" data-k="62">רווח</button>
+        <button class="pk grow" data-k="66">⏎ חפש</button>
+      </div>
+      <p class="small" style="margin-bottom:0">קודם בוחרים בטלוויזיה את שדה החיפוש, ואז מקלידים כאן.</p>
+    </div>
+
+    <div class="pad" id="dpad" aria-label="חיצים">
+      <button class="pk up" data-k="19" data-rep="1" aria-label="למעלה"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+      <button class="pk left" data-k="21" data-rep="1" aria-label="שמאלה"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button class="pk ok" data-k="23" data-ok="1">OK</button>
+      <button class="pk right" data-k="22" data-rep="1" aria-label="ימינה"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button class="pk down" data-k="20" data-rep="1" aria-label="למטה"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+    </div>
+
+    <div class="touch hidden" id="touchpad" aria-label="משטח מגע">
+      <div class="thint"><span class="tdot" id="tdot"></span><span>מחליקים כדי לזוז · מקישים לבחירה</span><span class="small">החזקה = לחיצה ארוכה</span></div>
+    </div>
+
+    <div class="rbottom">
+      <button class="pk rbig" data-k="4"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>חזור</button>
+      <button class="pk rbig" data-k="3"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>בית</button>
+      <button class="pk rbig" data-k="82"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>תפריט</button>
+      <div class="volpill">
+        <button class="pk" data-k="24" data-rep="1" aria-label="הגבר">+</button>
+        <span>VOL</span>
+        <button class="pk" data-k="25" data-rep="1" aria-label="הנמך">−</button>
+      </div>
+    </div>
+
+    <button style="width:100%;margin-top:16px" id="allToggle">כל האפליקציות</button>
+    <div class="apps hidden" id="allApps" style="margin-top:12px"></div>
+  </section>
 
   <!-- SEND -->
-  <section id="tab-send">
+  <section id="tab-send" class="hidden">
+    <div class="card" id="nameCard">
+      <div id="nameView" class="row" style="align-items:center">
+        <span class="grow">ההודעות נשלחות בשם <b id="nameShow"></b></span>
+        <button id="nameEdit">ערוך</button>
+      </div>
+      <div id="nameForm" class="row hidden">
+        <input type="text" id="nameInput" placeholder="איך לחתום על ההודעות?" class="grow">
+        <button class="primary" id="nameSave">שמור</button>
+      </div>
+    </div>
+
     <div class="card">
       <h2>הודעה על המסך</h2>
       <textarea id="msg" rows="3" dir="auto" placeholder="מה לכתוב?"></textarea>
-      <div class="chips" id="quick"></div>
+      <div class="chips" id="quickMsgs"></div>
       <button class="primary" style="width:100%" id="sendMsg">שלח למסך</button>
     </div>
+
     <div class="tiles">
       <button class="tile" id="openDraw"><svg viewBox="0 0 24 24" stroke="#f2b27e"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.6 7.6"/><circle cx="11" cy="11" r="2"/></svg>ציור</button>
-      <label class="tile" style="background:var(--card);border:1px solid var(--line);border-radius:18px;cursor:pointer"><svg viewBox="0 0 24 24" stroke="#8ab4f8"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 16l5-5 4 4 3-3 6 6"/></svg>תמונה מהגלריה<input type="file" id="photo" accept="image/*" class="hidden"></label>
+      <label class="tile"><svg viewBox="0 0 24 24" stroke="#8ab4f8"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 16l5-5 4 4 3-3 6 6"/></svg>תמונה למסך<input type="file" id="sendPhoto" accept="image/*" class="hidden"></label>
     </div>
+
     <div id="drawCard" class="card hidden">
       <canvas id="canvas" width="960" height="540"></canvas>
       <div class="swatches" id="swatches"></div>
       <div class="row">
         <button class="grow" data-size="6">דק</button><button class="grow" data-size="14">בינוני</button><button class="grow" data-size="28">עבה</button>
-        <button id="undo" aria-label="בטל">↶</button><button id="clear" aria-label="נקה">🗑</button>
+        <button id="undo" aria-label="בטל">↶</button><button id="clearDraw" aria-label="נקה">✕</button>
       </div>
       <div class="seg"><button class="sel" data-mode="corner">חלון בפינה</button><button data-mode="full">על כל המסך</button></div>
       <button class="primary" style="width:100%" id="sendDraw">שלח את הציור</button>
     </div>
+
     <h2>אחרונות</h2>
     <div id="recent"><p class="small">עוד לא נשלח כלום.</p></div>
   </section>
 
-  <!-- REMOTE -->
-  <section id="tab-remote" class="hidden">
-    <div class="pad">
-      <button class="u" data-k="19" aria-label="למעלה"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
-      <button class="l" data-k="21" aria-label="שמאלה"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
-      <button class="ok" data-k="23">OK</button>
-      <button class="r" data-k="22" aria-label="ימינה"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-      <button class="d" data-k="20" aria-label="למטה"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+  <!-- PHOTOS -->
+  <section id="tab-photos" class="hidden">
+    <div class="now"><img id="nowImg" alt="" class="hidden"><div class="empty" id="nowEmpty">עוד אין תמונות. מחברים אלבום למטה.</div></div>
+    <button class="primary" style="width:100%;margin-bottom:14px" id="nextBtn">התמונה הבאה</button>
+    <div class="card">
+      <h2>אלבום משותף ב-iCloud</h2>
+      <div id="albumSetup">
+        <ol>
+          <li>באפליקציית תמונות: אוספים ← אלבומים משותפים ← + (למשל "טלוויזיה")</li>
+          <li>באפשרויות השיתוף: לאפשר לכל מי שיש לו את הקישור</li>
+          <li>ניהול אלבום משותף ← "העתק קישור לאלבום", והדבק כאן</li>
+        </ol>
+        <input type="url" id="albumInput" placeholder="https://photos.icloud.com/shared/album/…" autocomplete="off" autocapitalize="off">
+        <button class="primary" style="width:100%;margin-top:10px" id="albumSave">חבר אלבום</button>
+      </div>
+      <div id="albumInfo" class="hidden">
+        <div id="albumStatus" style="font-size:15px"></div>
+        <div id="albumErr" class="err"></div>
+        <p class="small">כדי להוסיף תמונות: באפליקציית תמונות מסמנים תמונות ← שתף ← "הוסף לאלבום משותף" ← האלבום של הטלוויזיה. הן יופיעו תוך כמה דקות.</p>
+        <div class="row">
+          <button class="grow" id="syncBtn">סנכרן עכשיו</button>
+          <button class="grow" id="albumChange">החלף אלבום</button>
+        </div>
+      </div>
     </div>
-    <div class="keys">
-      <button data-k="4"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>חזור</button>
-      <button data-k="3"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>בית</button>
-      <button data-k="24"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M18 9v6M15 12h6"/></svg>עוצמה +</button>
-      <button data-k="25"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15 12h6"/></svg>עוצמה −</button>
+
+    <div class="card">
+      <h2>החלפת תמונה כל</h2>
+      <div class="sval" id="intervalVal"></div>
+      <input type="range" class="slider" id="intervalSlider" min="0" max="11" step="1">
+      <label class="toggle">סדר אקראי <input type="checkbox" id="shuffle"></label>
+      <label class="toggle">תנועה איטית של התמונה <input type="checkbox" id="kenBurns"></label>
     </div>
-    <div class="row">
-      <button class="grow" data-act="next">התמונה הבאה</button>
-      <button class="grow" data-act="sleep">כבה מסך</button>
+
+    <div class="card">
+      <h2>התמונות – הקש על תמונה כדי להציג אותה</h2>
+      <div class="bar"><i id="usedBar" style="width:0"></i></div>
+      <div class="small" id="usedText"></div>
+      <div class="chips" style="margin:10px 0 14px" id="limits"></div>
+      <div class="thumbs" id="thumbs"></div>
+      <p class="small">מהאלבום נשמרות בטלוויזיה רק כמה תמונות בכל פעם. כל השאר נשאר ב-iCloud.</p>
     </div>
-    <p class="small">מחוץ לבית כל לחיצה עוברת דרך האינטרנט, אז היא מגיעה בהשהיה קלה.</p>
+
+    <div class="card">
+      <h2>העלאה ישירה מהגלריה</h2>
+      <p class="small" style="margin-top:0">התמונות נשמרות בזיכרון של הטלוויזיה (בתוך מגבלת הנפח). מוקטנות לפני השליחה – מהיר וחסכוני.</p>
+      <label class="btn primary" style="display:flex;align-items:center;justify-content:center;width:100%">
+        בחר תמונות
+        <input type="file" id="fileInput" accept="image/*" multiple class="hidden">
+      </label>
+      <div class="small" id="uploadStatus" style="margin-top:8px"></div>
+    </div>
+  </section>
+
+  <!-- APPS -->
+  <section id="tab-apps" class="hidden">
+    <div class="card">
+      <h2>סגנון השעון</h2>
+      <div class="chips" id="clockStyles"></div>
+    </div>
+    <p class="small" style="margin-top:0" id="pinCount"></p>
+    <h2>במסך הבית</h2>
+    <div class="list" id="pinnedList"></div>
+    <h2 style="margin-top:18px">אפליקציות נוספות</h2>
+    <div class="list" id="otherList"></div>
+
+    <div class="card" style="margin-top:20px">
+      <h2>עדכונים אוטומטיים</h2>
+      <div id="updStatus" style="font-size:15px"></div>
+      <div id="updSetup" class="hidden">
+        <p class="small">הטלוויזיה תבדוק פעם ב-6 שעות אם יש גרסה חדשה ותתקין לבד. צריך פעם אחת "טוקן" לקריאה בלבד מ-GitHub (ההוראות בצ׳אט).</p>
+        <input type="text" id="updToken" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button class="primary" style="width:100%;margin-top:10px" id="updSave">שמור והפעל</button>
+      </div>
+      <button style="width:100%;margin-top:10px" id="updCheck" class="hidden">בדוק עכשיו</button>
+    </div>
+  </section>
+  <!-- TOOLS -->
+  <section id="tab-tools" class="hidden">
+    <div class="card">
+      <h2>טיימר שינה</h2>
+      <div class="sval" id="timerVal"></div>
+      <input type="range" class="slider" id="timerSlider" min="0" max="180" step="5">
+      <div class="small" id="timerText"></div>
+    </div>
+    <div class="card">
+      <label class="toggle" style="padding:0">התמונות שלי כשומר מסך
+        <span class="sw"><input type="checkbox" id="saverSw"><span></span></span>
+      </label>
+    </div>
+    <div class="card">
+      <h2>פעולות</h2>
+      <div class="list">
+        <button id="tSleep">כבה מסך עכשיו</button>
+        <button id="tTrim">נקה זיכרון מטמון של כל האפליקציות</button>
+        <button id="tReboot">הפעל מחדש את הטלוויזיה</button>
+      </div>
+      <div class="small" id="freeText" style="margin-top:10px"></div>
+    </div>
+    <h2>אפליקציות מותקנות</h2>
+    <p class="small" style="margin-top:0">"סגור" עוצר אפליקציה שנתקעה. "הסר" מוחק אותה מהטלוויזיה. אפליקציות מערכת אי אפשר להסיר.</p>
+    <div class="list" id="manageList"></div>
   </section>
 </main>
 
 <nav>
-  <button data-tab="send" class="sel">שלח</button>
-  <button data-tab="remote">שלט</button>
+  <button data-tab="remote" class="sel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="2" width="10" height="20" rx="3"/><circle cx="12" cy="9" r="2.5"/></svg>שלט</button>
+  <button data-tab="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>שלח</button>
+  <button data-tab="photos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 16l5-5 4 4 3-3 6 6"/></svg>תמונות</button>
+  <button data-tab="apps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>מסך הבית</button>
+  <button data-tab="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>כלים</button>
 </nav>
 <div class="toast" id="toast"></div>
 
 <script>
 (function(){
+  // Same page runs in two places: on the TV (http://tv.local:8080, at home) and on GitHub Pages (https, from anywhere).
+  var CLOUD = location.protocol === 'https:';
   var NTFY = 'https://ntfy.sh/';
+  var qs = new URLSearchParams(location.search);
+  var frag = new URLSearchParams(location.hash.slice(1));
+  var K = qs.get('k'), T = frag.get('t'), SEC = frag.get('s');
+  try {
+    if (K) localStorage.setItem('k', K); else K = localStorage.getItem('k');
+    if (T && SEC) { localStorage.setItem('t', T); localStorage.setItem('s', SEC); history.replaceState(null, '', location.pathname + location.search); }
+    else { T = localStorage.getItem('t'); SEC = localStorage.getItem('s'); }
+  } catch(e) {}
   var $ = function(id){ return document.getElementById(id); };
+  var S = null, tab = 'remote';
+
   function toast(t){ var e=$('toast'); e.textContent=t; e.classList.add('show'); clearTimeout(e._t); e._t=setTimeout(function(){e.classList.remove('show')},1800); }
 
-  // ---- pairing: the secret lives only in the URL fragment (never sent to any server) and local storage ----
-  var frag = new URLSearchParams(location.hash.slice(1));
-  var T = frag.get('t'), S = frag.get('s');
-  try {
-    if (T && S) { localStorage.setItem('t', T); localStorage.setItem('s', S); history.replaceState(null, '', location.pathname + location.search); }
-    else { T = localStorage.getItem('t'); S = localStorage.getItem('s'); }
-  } catch(e) {}
-  if (!T || !S) { $('setup').classList.remove('hidden'); return; }
-
-  // ---- crypto: AES-256-GCM, iv(12) || ciphertext+tag, base64 ----
-  function fromB64url(s){ s=s.replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='='; var b=atob(s), u=new Uint8Array(b.length); for(var i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u; }
-  function fromB64(s){ var b=atob(s.trim()), u=new Uint8Array(b.length); for(var i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u; }
-  function toB64(u){ var s='', CH=0x8000; for(var i=0;i<u.length;i+=CH) s+=String.fromCharCode.apply(null, u.subarray(i,i+CH)); return btoa(s); }
-  var keyP = crypto.subtle.importKey('raw', fromB64url(S), 'AES-GCM', false, ['encrypt','decrypt']);
+  // ---- end-to-end encryption for the cloud channel (AES-256-GCM: iv(12) || ciphertext+tag) ----
+  function fromB64url(x){ x=x.replace(/-/g,'+').replace(/_/g,'/'); while(x.length%4) x+='='; return fromB64(x); }
+  function fromB64(x){ var bin=atob(x.trim()), u=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return u; }
+  function toB64(u){ var out='', CH=0x8000; for(var i=0;i<u.length;i+=CH) out+=String.fromCharCode.apply(null, u.subarray(i,i+CH)); return btoa(out); }
+  var keyP = null;
+  function cryptoKey(){ if (!keyP) keyP = crypto.subtle.importKey('raw', fromB64url(SEC), 'AES-GCM', false, ['encrypt','decrypt']); return keyP; }
   function enc(bytes){
     var iv = crypto.getRandomValues(new Uint8Array(12));
-    return keyP.then(function(k){ return crypto.subtle.encrypt({name:'AES-GCM', iv:iv}, k, bytes); })
-      .then(function(ct){ var out=new Uint8Array(12+ct.byteLength); out.set(iv); out.set(new Uint8Array(ct),12); return out; });
+    return cryptoKey().then(function(k){ return crypto.subtle.encrypt({name:'AES-GCM', iv:iv}, k, bytes); })
+      .then(function(ct){ var o=new Uint8Array(12+ct.byteLength); o.set(iv); o.set(new Uint8Array(ct),12); return o; });
   }
-  function dec(b64){
-    var d = fromB64(b64);
-    return keyP.then(function(k){ return crypto.subtle.decrypt({name:'AES-GCM', iv:d.subarray(0,12)}, k, d.subarray(12)); })
-      .then(function(p){ return JSON.parse(new TextDecoder().decode(p)); });
-  }
+  function decBytes(d){ return cryptoKey().then(function(k){ return crypto.subtle.decrypt({name:'AES-GCM', iv:d.subarray(0,12)}, k, d.subarray(12)); }).then(function(p){ return new Uint8Array(p); }); }
   function encJson(o){ return enc(new TextEncoder().encode(JSON.stringify(o))).then(toB64); }
   function rid(){ return Math.random().toString(36).slice(2,10); }
+  function myName(){ try { return localStorage.getItem('name') || ''; } catch(e) { return ''; } }
 
-  // ---- sending ----
-  var name = ''; try { name = localStorage.getItem('name') || ''; } catch(e) {}
-  if (!name) $('nameCard').classList.remove('hidden');
-  $('nameSave').onclick = function(){ var v=$('nameInput').value.trim(); if(!v) return; name=v; try{localStorage.setItem('name',v);}catch(e){} $('nameCard').classList.add('hidden'); toast('נשמר'); };
-
-  function send(cmd){
-    cmd.from = name || 'מישהו';
+  function rawSend(cmd){
+    cmd.from = myName() || 'מישהו';
     return encJson(cmd).then(function(body){ return fetch(NTFY + T, {method:'POST', body: body}); })
       .then(function(r){ if (!r.ok) throw new Error(r.status); return r; });
   }
-  function sendFile(cmd, bytes){
-    cmd.from = name || 'מישהו';
+  function rawSendFile(cmd, bytes){
+    cmd.from = myName() || 'מישהו';
     return Promise.all([encJson(cmd), enc(bytes)]).then(function(x){
       return fetch(NTFY + T, {method:'PUT', body: new Blob([x[1]]), headers:{'X-Filename':'x.bin', 'X-Message': x[0]}});
     }).then(function(r){ if (!r.ok) throw new Error(r.status); return r; });
   }
 
+  // Replies/status/reactions from the TV arrive on <topic>-o.
+  var pending = {}, outReady = null, reacts = {};
+  function startOut(){
+    if (outReady || !T || !SEC) return outReady || Promise.resolve();
+    outReady = new Promise(function(res){
+      try {
+        var es = new EventSource(NTFY + T + '-o/sse');
+        es.onopen = function(){ res(); };
+        es.onmessage = function(e){ try { var ev = JSON.parse(e.data); if (ev.event === 'message') onOut(ev); } catch(x){} };
+      } catch(e) {}
+      setTimeout(res, 3000);
+    });
+    return outReady;
+  }
+  function onOut(ev){
+    decBytes(fromB64(ev.message)).then(function(u){
+      var o = JSON.parse(new TextDecoder().decode(u));
+      if (o.t === 'res' && pending[o.id]) {
+        var pr = pending[o.id]; delete pending[o.id];
+        var got = o.att ? fetch(ev.attachment.url).then(function(r){ return r.arrayBuffer(); }).then(function(b){ return decBytes(new Uint8Array(b)); })
+                        : Promise.resolve(fromB64(o.b64 || ''));
+        got.then(function(bytes){ pr.res({status:o.s, mime:o.mime, bytes:bytes}); }, pr.rej);
+      } else if (o.t === 'react') { reacts[o.ref] = o.e; renderRecent(); }
+      else if (o.t === 'status') onStatus(o);
+    }).catch(function(){});
+  }
+  function rpc(m, p, b, params, fileBytes){
+    return startOut().then(function(){ return new Promise(function(res, rej){
+      var id = rid(); pending[id] = {res:res, rej:rej};
+      setTimeout(function(){ if (pending[id]) { delete pending[id]; rej(new Error('timeout')); } }, 20000);
+      var cmd = {t:'rpc', id:id, m:m, p:p, b:b||{}, params:params||{}};
+      (fileBytes ? rawSendFile(cmd, fileBytes) : rawSend(cmd)).catch(function(e){ delete pending[id]; rej(e); });
+    }); });
+  }
+
+  function api(path, opts){
+    opts = opts || {};
+    if (CLOUD) {
+      if (!T || !SEC) { $('nokey').classList.remove('hidden'); return Promise.reject(new Error('key')); }
+      var body = {}; try { body = opts.body ? JSON.parse(opts.body) : {}; } catch(e) {}
+      return rpc(opts.method || 'GET', path.split('?')[0], body).then(function(r){ return JSON.parse(new TextDecoder().decode(r.bytes)); });
+    }
+    opts.headers = Object.assign({'X-Key': K || ''}, opts.headers || {});
+    return fetch(path, opts).then(function(r){
+      if (r.status === 403) { $('nokey').classList.remove('hidden'); throw new Error('key'); }
+      return r.json();
+    });
+  }
+  function post(path, body){ return api(path, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body||{})}); }
+  function upload(path, blob, params){
+    if (CLOUD) return blob.arrayBuffer().then(function(buf){ return rpc('POST', path, {}, params, new Uint8Array(buf)); })
+      .then(function(r){ return JSON.parse(new TextDecoder().decode(r.bytes)); });
+    var fd = new FormData(); fd.append('file', blob, 'f.bin');
+    Object.keys(params || {}).forEach(function(k){ fd.append(k, params[k]); });
+    return fetch(path, {method:'POST', headers:{'X-Key':K||''}, body: fd}).then(function(r){ return r.json(); });
+  }
+
+  // Images: direct URLs at home; over the cloud they're fetched once, cached (icons persist), and inlined.
+  function icon(pkg){ return '/api/icon/' + encodeURIComponent(pkg); }
+  function thumb(id){ return '/api/thumb/' + encodeURIComponent(id); }
+  var imgCache = {}, imgActive = 0, imgWait = [];
+  function fetchImg(path){
+    if (imgCache[path]) return Promise.resolve(imgCache[path]);
+    var persist = path.indexOf('/api/icon/') === 0;
+    if (persist) { try { var c = localStorage.getItem('img:' + path); if (c) return Promise.resolve(imgCache[path] = c); } catch(e) {} }
+    return new Promise(function(res, rej){
+      function run(){
+        imgActive++;
+        rpc('GET', path).then(function(r){
+          if (r.status !== 200) throw new Error('img');
+          var url = 'data:' + r.mime + ';base64,' + toB64(r.bytes); imgCache[path] = url;
+          if (persist) { try { localStorage.setItem('img:' + path, url); } catch(e) {} }
+          res(url);
+        }).catch(rej).then(function(){ imgActive--; var n = imgWait.shift(); if (n) n(); });
+      }
+      if (imgActive < 3) run(); else imgWait.push(run);
+    });
+  }
+  function hydrate(root){
+    Array.prototype.forEach.call((root || document).querySelectorAll('[data-img]'), function(el){
+      var path = el.getAttribute('data-img'); el.removeAttribute('data-img');
+      function apply(u){ if (el.tagName === 'IMG') el.src = u; else el.style.backgroundImage = "url('" + u + "')"; }
+      if (!CLOUD) return apply(path + '?k=' + encodeURIComponent(K || ''));
+      fetchImg(path).then(apply).catch(function(){});
+    });
+  }
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function label(pkg){ for (var i=0;i<S.apps.length;i++) if (S.apps[i].pkg===pkg) return S.apps[i].label; return pkg; }
+
+  function load(){
+    return api('/api/state').then(function(s){
+      S = s;
+      $('dot').classList.add('on'); $('conn').textContent = CLOUD ? 'מחובר דרך האינטרנט' : 'מחובר · בבית';
+      if (!CLOUD && s.cloud && (!T || T !== s.cloud.t)) {
+        T = s.cloud.t; SEC = s.cloud.s; keyP = null;
+        try { localStorage.setItem('t', T); localStorage.setItem('s', SEC); } catch(e) {}
+      }
+      startOut();
+      $('name').textContent = s.settings.deviceName;
+      if (s.remote && s.remote.status !== 'READY') showRemote(s.remote); else showRemote(null);
+      render();
+    }).catch(function(e){
+      if (e.message !== 'key') { $('dot').classList.remove('on'); $('conn').textContent = CLOUD ? 'הטלוויזיה לא עונה – אולי היא כבויה' : 'לא מחובר – בדוק שהטלפון באותו Wi-Fi'; }
+    });
+  }
+
+  function appButton(pkg){
+    var b = document.createElement('button'); b.className='app';
+    b.innerHTML = '<div class="art" data-img="'+icon(pkg)+'\"></div><span>' + esc(label(pkg)) + '</span>';
+    b.onclick = function(){ post('/api/launch', {pkg: pkg}).then(function(){ toast('נפתח בטלוויזיה'); }); };
+    return b;
+  }
+
+  function render(){
+    if (!S) return;
+    var p = S.photos;
+    // remote
+    if (p.currentId) { $('nowImg').setAttribute('data-img', thumb(p.currentId)); $('nowImg').classList.remove('hidden'); $('nowEmpty').classList.add('hidden'); }
+    else { $('nowImg').classList.add('hidden'); $('nowEmpty').classList.remove('hidden'); }
+    var q = $('favs'); q.innerHTML=''; S.pinned.forEach(function(pkg){
+      var b=document.createElement('button'); b.className='fav';
+      b.innerHTML='<i data-img="'+icon(pkg)+'\"></i><span>'+esc(label(pkg))+'</span>';
+      b.onclick=function(){ post('/api/launch',{pkg:pkg}).then(function(){ toast('נפתח בטלוויזיה'); }); };
+      q.appendChild(b);
+    });
+    if (!$('allApps').classList.contains('hidden')) renderAll();
+
+    // photos
+    var st = S.settings;
+    var hasAlbum = !!st.albumUrl;
+    $('albumSetup').classList.toggle('hidden', hasAlbum && !window._changing);
+    $('albumInfo').classList.toggle('hidden', !hasAlbum || !!window._changing);
+    if (hasAlbum) {
+      var ago = p.lastSync ? Math.max(0, Math.round((Date.now() - p.lastSync)/60000)) : null;
+      $('albumStatus').textContent = p.syncing ? 'מסנכרן…' : (p.albumCount + ' תמונות באלבום' + (ago===null ? '' : ' · סונכרן ' + (ago===0 ? 'הרגע' : 'לפני ' + ago + ' דק׳')));
+      $('albumErr').textContent = p.syncError || '';
+    }
+    if (!window._dragInterval) {
+      var idx = 0; INTERVALS.forEach(function(v,i){ if (v <= st.intervalSec) idx = i; });
+      $('intervalSlider').value = idx; $('intervalVal').textContent = intervalLabel(INTERVALS[idx]);
+    }
+    $('shuffle').checked = st.shuffle; $('kenBurns').checked = st.kenBurns;
+    var used = p.usedMb, lim = p.limitMb;
+    $('usedBar').style.width = Math.min(100, used/lim*100).toFixed(1) + '%';
+    $('usedText').textContent = used.toFixed(0) + ' מתוך ' + lim + ' MB · מגבלת נפח:';
+    var li = $('limits'); li.innerHTML='';
+    [100,200,500].forEach(function(mb){
+      var b=document.createElement('button'); b.className='chip'+(lim===mb?' sel':''); b.textContent=mb+' MB';
+      b.onclick=function(){ save({cacheLimitMb:mb}); }; li.appendChild(b);
+    });
+    var th = $('thumbs'); th.innerHTML='';
+    p.photos.forEach(function(ph){
+      var d=document.createElement('div'); d.className='thumb';
+      d.onclick=function(e){ if (e.target.classList.contains('del')) return; post('/api/show',{id:ph.id}).then(function(r){ toast(r.ok?'מוצג בטלוויזיה':'התמונה לא זמינה'); setTimeout(load,1800); }); };
+      d.innerHTML='<img loading="lazy" alt="" data-img="'+thumb(ph.id)+'">' + (ph.current?'<span class="tag">על המסך</span>':'') + (ph.source==='local'?'<button class="del" aria-label="מחק">✕</button>':'');
+      var del=d.querySelector('.del'); if (del) del.onclick=function(){ if(confirm('למחוק את התמונה מהטלוויזיה?')) api('/api/photo/'+encodeURIComponent(ph.id),{method:'DELETE'}).then(load); };
+      th.appendChild(d);
+    });
+
+    // apps
+    renderPinned();
+    renderUpdate(S.update);
+    var cs = $('clockStyles'); cs.innerHTML='';
+    [['thin','דק'],['bold','מודגש'],['analog','אנלוגי']].forEach(function(o){
+      var b=document.createElement('button'); b.className='chip'+(st.clockStyle===o[0]?' sel':''); b.textContent=o[1];
+      b.onclick=function(){ save({clockStyle:o[0]}); }; cs.appendChild(b);
+    });
+    renderTools();
+    hydrate();
+  }
+
+  function renderAll(){
+    var a=$('allApps'); a.innerHTML=''; S.apps.forEach(function(x){ a.appendChild(appButton(x.pkg)); }); hydrate(a);
+  }
+
+  function renderPinned(){
+    var pinned = S.pinned.slice(), max = S.maxPinned;
+    $('pinCount').textContent = 'בוחרים מה יופיע בשורה בטלוויזיה · ' + pinned.length + ' מתוך ' + max;
+    var pl = $('pinnedList'); pl.innerHTML='';
+    pinned.forEach(function(pkg, i){
+      var d=document.createElement('div'); d.className='item on';
+      d.innerHTML='<div class="ico" data-img="'+icon(pkg)+'\"></div><div class="name">'+esc(label(pkg))+'</div>'+
+        '<button aria-label="הזז למעלה" '+(i===0?'disabled':'')+'>↑</button><button aria-label="הזז למטה" '+(i===pinned.length-1?'disabled':'')+'>↓</button><button aria-label="הסר">✕</button>';
+      var bs=d.querySelectorAll('button');
+      bs[0].onclick=function(){ pinned.splice(i,1); pinned.splice(i-1,0,pkg); setPinned(pinned); };
+      bs[1].onclick=function(){ pinned.splice(i,1); pinned.splice(i+1,0,pkg); setPinned(pinned); };
+      bs[2].onclick=function(){ pinned.splice(i,1); setPinned(pinned); };
+      pl.appendChild(d);
+    });
+    var ol = $('otherList'); ol.innerHTML='';
+    S.apps.forEach(function(a){
+      if (pinned.indexOf(a.pkg) >= 0) return;
+      var d=document.createElement('div'); d.className='item';
+      d.innerHTML='<div class="ico" data-img="'+icon(a.pkg)+'\"></div><div class="name">'+esc(a.label)+'</div><button aria-label="הוסף">+</button>';
+      d.querySelector('button').onclick=function(){
+        if (pinned.length >= max) { toast('אפשר עד ' + max + ' – הסר אחת קודם'); return; }
+        pinned.push(a.pkg); setPinned(pinned);
+      };
+      ol.appendChild(d);
+    });
+  }
+
+  function renderUpdate(u){
+    if (!u) return;
+    var line = 'גרסה ' + u.current + (u.latest > u.current ? ' · יש גרסה ' + u.latest : '') + (u.status ? ' · ' + u.status : '');
+    $('updStatus').textContent = line;
+    $('updSetup').classList.toggle('hidden', u.hasToken);
+    $('updCheck').classList.toggle('hidden', !u.hasToken);
+  }
+  function renderTools(){
+    var t = S.tools || {};
+    var mins = t.sleepInSec ? Math.ceil(t.sleepInSec/60) : 0;
+    if (!window._dragTimer) {
+      $('timerSlider').value = Math.round(mins/5)*5;
+      $('timerVal').textContent = minutesLabel(mins);
+    }
+    $('timerText').textContent = mins ? 'המסך ייכבה בעוד ' + mins + ' דק׳' : 'גרור ימינה כדי להפעיל';
+    if (!window._savingSaver) $('saverSw').checked = !!t.screensaver;
+    $('freeText').textContent = t.freeMb ? 'מקום פנוי בטלוויזיה: ' + (t.freeMb/1024).toFixed(1) + ' GB' : '';
+    var ml = $('manageList'); ml.innerHTML='';
+    S.apps.forEach(function(a){
+      var d=document.createElement('div'); d.className='item';
+      d.innerHTML='<div class="ico" data-img="'+icon(a.pkg)+'\"></div><div class="name">'+esc(a.label)+'</div>'+
+        '<button class="sm">סגור</button>'+(a.system?'':'<button class="sm danger">הסר</button>');
+      var bs=d.querySelectorAll('button');
+      bs[0].onclick=function(){ post('/api/apps/stop',{pkg:a.pkg}).then(function(r){ toast(r.ok?a.label+' נסגרה':(r.error||'שגיאה')); }); };
+      if (bs[1]) bs[1].onclick=function(){
+        if (!confirm('להסיר את '+a.label+' מהטלוויזיה?')) return;
+        toast('מסיר…');
+        post('/api/apps/uninstall',{pkg:a.pkg}).then(function(r){ toast(r.ok?a.label+' הוסרה':(r.error||'ההסרה נכשלה')); setTimeout(load,1500); });
+      };
+      ml.appendChild(d);
+    });
+  }
+  var INTERVALS = [15,30,60,120,180,300,600,900,1200,1800,2700,3600];
+  function intervalLabel(sec){
+    if (sec < 60) return sec + ' שניות';
+    var m = sec/60;
+    if (m === 1) return 'דקה';
+    if (m === 60) return 'שעה';
+    return m + ' דקות';
+  }
+  function minutesLabel(m){
+    if (!m) return 'כבוי';
+    if (m < 60) return m + ' דקות';
+    var h = Math.floor(m/60), r = m % 60;
+    return (h === 1 ? 'שעה' : h + ' שעות') + (r ? ' ו-' + r + ' דק׳' : '');
+  }
+  function setPinned(list){ post('/api/pinned', {pinned:list}).then(function(s){ S=s; render(); }); }
+  function save(obj){ post('/api/settings', obj).then(function(s){ S=s; render(); }); }
+
+  // ---- uploads: resize on the phone, then send one by one ----
+  function resize(file){
+    var MAX = 1920;
+    function draw(src, w, h){
+      var s = Math.min(1, MAX / Math.max(w, h));
+      var c = document.createElement('canvas'); c.width = Math.round(w*s); c.height = Math.round(h*s);
+      c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+      return new Promise(function(res){ c.toBlob(res, 'image/jpeg', 0.85); });
+    }
+    if (window.createImageBitmap) {
+      return createImageBitmap(file).then(function(bm){ return draw(bm, bm.width, bm.height); });
+    }
+    return new Promise(function(res, rej){
+      var img = new Image(); img.onload=function(){ draw(img, img.naturalWidth, img.naturalHeight).then(res); }; img.onerror=rej;
+      img.src = URL.createObjectURL(file);
+    });
+  }
+  $('fileInput').onchange = function(e){
+    var files = Array.prototype.slice.call(e.target.files || []);
+    e.target.value = '';
+    if (!files.length) return;
+    var done = 0, failed = 0, full = false;
+    var st = $('uploadStatus');
+    (function nextFile(i){
+      if (i >= files.length || full) {
+        st.textContent = full ? 'נגמר המקום שהוגדר – הגדל את מגבלת הנפח או מחק תמונות' : ('הועלו ' + done + ' תמונות' + (failed ? ' · ' + failed + ' נכשלו' : ''));
+        load(); return;
+      }
+      st.textContent = 'מעלה ' + (i+1) + ' מתוך ' + files.length + '…';
+      resize(files[i]).then(function(blob){
+        return upload('/api/upload', blob, {taken: String(files[i].lastModified || '')});
+      }).then(function(r){ if (r.ok) done++; else if (r.error==='full') full=true; else failed++; })
+        .catch(function(){ failed++; })
+        .then(function(){ nextFile(i+1); });
+    })(0);
+  };
+
+
+  // ---- remote ----
+  var REMOTE_MSG = {
+    NEEDS_APPROVAL: 'השלט מתחבר בפעם הראשונה: בטלוויזיה אמורה להופיע הודעה "לאפשר ניפוי באגים?" – סמן "אפשר תמיד" ולחץ אישור.',
+    STARTING: 'השלט מתחבר… עוד רגע.',
+    NO_ADB: 'כדי שהחיצים יעבדו צריך להפעיל בטלוויזיה ניפוי באגים ברשת (אפשרויות למפתחים). עוצמת השמע עובדת גם בלי זה.',
+    ERROR: 'השלט לא הצליח להתחבר. נסה שוב בעוד רגע.'
+  };
+  function showRemote(r){
+    var m = $('remoteMsg');
+    if (!r || r.status === 'READY' || r.status === 'UNKNOWN') { m.classList.add('hidden'); return; }
+    m.textContent = (REMOTE_MSG[r.status] || REMOTE_MSG.ERROR) + (r.status === 'ERROR' && r.error ? ' (' + r.error + ')' : '');
+    m.classList.remove('hidden');
+  }
+  function sendKey(code, long){
+    if (navigator.vibrate) navigator.vibrate(8);
+    if (CLOUD) return rawSend({t:'key', code: code, long: !!long}).catch(function(){ toast('אין חיבור'); });
+    return post('/api/key', {code: code, long: !!long}).then(function(r){ showRemote(r.ok ? null : r.remote); }).catch(function(){});
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.pk'), function(b){
+    var code = +b.getAttribute('data-k'), rep = b.hasAttribute('data-rep'), isOk = b.hasAttribute('data-ok');
+    var t1 = null, t2 = null, downAt = 0;
+    function stop(){ clearTimeout(t1); clearInterval(t2); t1 = t2 = null; b.classList.remove('on'); }
+    b.addEventListener('pointerdown', function(e){
+      e.preventDefault(); b.classList.add('on'); downAt = Date.now();
+      if (isOk) return;
+      sendKey(code);
+      if (rep) t1 = setTimeout(function(){ t2 = setInterval(function(){ sendKey(code); }, 140); }, 420);
+    });
+    b.addEventListener('pointerup', function(){ if (isOk && downAt) sendKey(code, Date.now() - downAt > 550); downAt = 0; stop(); });
+    b.addEventListener('pointerleave', function(){ downAt = 0; stop(); });
+    b.addEventListener('pointercancel', function(){ downAt = 0; stop(); });
+    b.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+  });
+
+  // ---- touch / arrows mode ----
+  function setTouch(on){
+    $('touchSw').checked = on;
+    $('dpad').classList.toggle('hidden', on);
+    $('touchpad').classList.toggle('hidden', !on);
+    try { localStorage.setItem('touch', on ? '1' : '0'); } catch(e) {}
+  }
+  $('touchSw').onchange = function(e){ setTouch(e.target.checked); };
+  try { setTouch(localStorage.getItem('touch') === '1'); } catch(e) { setTouch(false); }
+  $('kbBtn').onclick = function(){ var c=$('typeCard'); c.classList.toggle('hidden'); if(!c.classList.contains('hidden')) $('typeInput').focus(); };
+
+  (function(){
+    var pad = $('touchpad'), STEP = 46, sx=0, sy=0, ax=0, ay=0, moved=false, t0=0, lp=null, longDone=false;
+    function flash(){ pad.classList.add('flash'); setTimeout(function(){ pad.classList.remove('flash'); }, 120); }
+    pad.addEventListener('pointerdown', function(e){
+      e.preventDefault(); pad.setPointerCapture(e.pointerId);
+      sx=ax=e.clientX; sy=ay=e.clientY; moved=false; longDone=false; t0=Date.now();
+      lp = setTimeout(function(){ if(!moved){ longDone=true; flash(); sendKey(23,true); } }, 550);
+    });
+    pad.addEventListener('pointermove', function(e){
+      if (!t0) return;
+      var dx=e.clientX-ax, dy=e.clientY-ay;
+      if (Math.abs(e.clientX-sx)>10 || Math.abs(e.clientY-sy)>10) { moved=true; clearTimeout(lp); }
+      while (Math.abs(dx) >= STEP || Math.abs(dy) >= STEP) {
+        if (Math.abs(dx) >= Math.abs(dy)) { sendKey(dx>0?22:21); ax += dx>0?STEP:-STEP; }
+        else { sendKey(dy>0?20:19); ay += dy>0?STEP:-STEP; }
+        dx=e.clientX-ax; dy=e.clientY-ay;
+      }
+    });
+    function end(){ clearTimeout(lp); if (t0 && !moved && !longDone) { flash(); sendKey(23); } t0=0; }
+    pad.addEventListener('pointerup', end);
+    pad.addEventListener('pointercancel', function(){ clearTimeout(lp); t0=0; });
+  })();
+
+
+  // ---- name ----
+  function showName(){
+    var n = myName();
+    $('nameShow').textContent = n || '—';
+    $('nameView').classList.toggle('hidden', !n);
+    $('nameForm').classList.toggle('hidden', !!n);
+  }
+  $('nameEdit').onclick = function(){ $('nameInput').value = myName(); $('nameView').classList.add('hidden'); $('nameForm').classList.remove('hidden'); $('nameInput').focus(); };
+  $('nameSave').onclick = function(){
+    var v = $('nameInput').value.trim(); if (!v) return;
+    try { localStorage.setItem('name', v); } catch(e) {}
+    showName(); toast('נשמר');
+  };
+  showName();
+
   // ---- recent + reactions ----
   var recent = []; try { recent = JSON.parse(localStorage.getItem('recent') || '[]'); } catch(e) {}
-  var reacts = {};
-  function remember(id, label){ recent.unshift({id:id, label:label, at:Date.now()}); recent = recent.slice(0,8); try{localStorage.setItem('recent', JSON.stringify(recent));}catch(e){} renderRecent(); }
+  function remember(id, lbl){ recent.unshift({id:id, label:lbl, at:Date.now()}); recent = recent.slice(0,8); try { localStorage.setItem('recent', JSON.stringify(recent)); } catch(e) {} renderRecent(); }
   function renderRecent(){
-    var el = $('recent'); if (!recent.length) return;
+    var el = $('recent'); if (!el || !recent.length) return;
     el.innerHTML = '';
     recent.forEach(function(r){
-      var d = document.createElement('div'); d.className='item';
-      var t = new Date(r.at), hh = ('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2);
+      var d = document.createElement('div'); d.className = 'ritem';
+      var t = new Date(r.at), hh = ('0'+t.getHours()).slice(-2) + ':' + ('0'+t.getMinutes()).slice(-2);
       var a = document.createElement('span'); a.textContent = r.label + ' · ' + hh;
-      var b = document.createElement('span'); b.style.fontSize='18px'; b.textContent = reacts[r.id] || '';
+      var b = document.createElement('span'); b.style.fontSize = '18px'; b.textContent = reacts[r.id] || '';
       d.appendChild(a); d.appendChild(b); el.appendChild(d);
     });
   }
   renderRecent();
 
-  // ---- status from the TV (and "am I home?") ----
-  var status = null;
-  function setStatus(s){
-    status = s;
-    if (s.name) $('tvName').textContent = s.name;
-    var age = Math.round((Date.now() - s.at)/60000);
-    $('dot').classList.toggle('on', age < 15);
-    $('statusText').textContent = age < 15 ? ('הטלוויזיה מחוברת' + (s.on === false ? ' · המסך כבוי' : ' · המסך דולק')) : ('הטלוויזיה לא ענתה ' + (age < 120 ? age + ' דק׳' : 'מזמן'));
+  // ---- sending to the screen: direct at home, encrypted cloud away ----
+  function sendMessage(text){
+    var id = rid();
+    var p = CLOUD ? rawSend({t:'msg', id:id, text:text}) : post('/api/message', {id:id, from: myName() || 'מישהו', text:text});
+    return p.then(function(){ remember(id, '"' + text.slice(0,30) + '"'); });
   }
-  function handleOut(m){
-    return dec(m).then(function(o){
-      if (o.t === 'status' && (!status || o.at >= status.at)) setStatus(o);
-      if (o.t === 'react') { reacts[o.ref] = o.e; renderRecent(); }
-      return o;
-    }).catch(function(){});
+  function sendImage(kind, blob, mode){
+    var id = rid();
+    var p = CLOUD ? blob.arrayBuffer().then(function(buf){ return rawSendFile({t:kind, id:id, mode:mode}, new Uint8Array(buf)); })
+                  : upload('/api/image', blob, {id:id, from: myName() || 'מישהו', kind:kind, mode:mode});
+    return p.then(function(){ remember(id, kind === 'photo' ? 'תמונה' : 'ציור'); });
   }
-  function poll(){
-    return fetch(NTFY + T + '-o/json?poll=1&since=12h').then(function(r){ return r.text(); }).then(function(txt){
-      return Promise.all(txt.split('\n').filter(Boolean).map(function(l){ try { var e = JSON.parse(l); return e.event === 'message' ? handleOut(e.message) : null; } catch(x){ return null; } }));
-    }).catch(function(){});
-  }
-  function maybeGoLocal(){
-    if (!status || /[?&]stay=1/.test(location.search) || sessionStorage.getItem('stay')) return;
-    if (Date.now() - status.at > 20*60000 || !status.pub || !status.local) return;
-    fetch('https://api.ipify.org').then(function(r){ return r.text(); }).then(function(ip){
-      if (ip.trim() !== status.pub) return;
-      $('homeNote').classList.remove('hidden');
-      var t = setTimeout(function(){ location.href = 'http://' + status.local + ':8080/?k=' + encodeURIComponent(status.k); }, 900);
-      $('stayHere').onclick = function(){ clearTimeout(t); sessionStorage.setItem('stay','1'); $('homeNote').classList.add('hidden'); };
-    }).catch(function(){});
-  }
-  send({t:'ping'}).catch(function(){});
-  poll().then(function(){ setTimeout(function(){ poll().then(maybeGoLocal); }, 2500); });
-  try {
-    var es = new EventSource(NTFY + T + '-o/sse');
-    es.onmessage = function(e){ try { var o = JSON.parse(e.data); if (o.event === 'message') handleOut(o.message); } catch(x){} };
-  } catch(e) {}
-
-  // ---- message ----
   ['❤️ אוהב אותך','בדרך הביתה','ארוחת ערב?','לילה טוב 🌙'].forEach(function(q){
-    var b=document.createElement('button'); b.className='chip'; b.textContent=q;
-    b.onclick=function(){ $('msg').value = q; }; $('quick').appendChild(b);
+    var b = document.createElement('button'); b.className = 'chip'; b.textContent = q;
+    b.onclick = function(){ $('msg').value = q; }; $('quickMsgs').appendChild(b);
   });
   $('sendMsg').onclick = function(){
     var v = $('msg').value.trim(); if (!v) return;
-    var id = rid(); var b = this; b.disabled = true;
-    send({t:'msg', id:id, text:v}).then(function(){ $('msg').value=''; toast('נשלח לטלוויזיה'); remember(id, '"' + v.slice(0,30) + '"'); })
-      .catch(function(){ toast('השליחה נכשלה'); }).then(function(){ b.disabled = false; });
+    if (!myName()) { toast('קודם בחר שם למעלה'); return; }
+    var b = this; b.disabled = true;
+    sendMessage(v).then(function(){ $('msg').value=''; toast('נשלח לטלוויזיה'); }).catch(function(){ toast('השליחה נכשלה'); }).then(function(){ b.disabled=false; });
   };
-
-  // ---- photo ----
-  $('photo').onchange = function(e){
+  $('sendPhoto').onchange = function(e){
     var f = e.target.files && e.target.files[0]; e.target.value=''; if (!f) return;
     toast('שולח תמונה…');
     createImageBitmap(f).then(function(bm){
-      var s = Math.min(1, 1280/Math.max(bm.width, bm.height));
-      var c = document.createElement('canvas'); c.width=Math.round(bm.width*s); c.height=Math.round(bm.height*s);
+      var sc = Math.min(1, 1280/Math.max(bm.width, bm.height));
+      var c = document.createElement('canvas'); c.width=Math.round(bm.width*sc); c.height=Math.round(bm.height*sc);
       c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
       return new Promise(function(res){ c.toBlob(res,'image/jpeg',0.85); });
-    }).then(function(blob){ return blob.arrayBuffer(); })
-      .then(function(buf){ var id=rid(); return sendFile({t:'photo', id:id, mode:'corner'}, new Uint8Array(buf)).then(function(){ remember(id,'תמונה'); }); })
+    }).then(function(blob){ return sendImage('photo', blob, 'corner'); })
       .then(function(){ toast('התמונה נשלחה'); }).catch(function(){ toast('השליחה נכשלה'); });
   };
 
   // ---- drawing ----
-  var cv = $('canvas'), ctx = cv.getContext('2d'), strokes = [], cur = null, color = '#ef6f7a', size = 14, mode = 'corner';
+  var cv = $('canvas'), cx = cv.getContext('2d'), strokes = [], cur = null, pen = '#ef6f7a', pw = 14, dmode = 'corner';
   ['#ef6f7a','#f2d27e','#8ab4f8','#7fd49a','#f4f2ee','#111317'].forEach(function(c,i){
-    var b=document.createElement('button'); b.className='sw'+(i===0?' sel':''); b.style.background=c; b.setAttribute('aria-label','צבע');
-    b.onclick=function(){ color=c; Array.prototype.forEach.call(document.querySelectorAll('.sw'),function(x){x.classList.toggle('sel',x===b);}); };
+    var b = document.createElement('button'); b.className = 'swc' + (i===0 ? ' sel' : ''); b.style.background = c; b.setAttribute('aria-label','צבע');
+    b.onclick = function(){ pen = c; Array.prototype.forEach.call(document.querySelectorAll('.swc'), function(x){ x.classList.toggle('sel', x===b); }); };
     $('swatches').appendChild(b);
   });
-  Array.prototype.forEach.call(document.querySelectorAll('[data-size]'), function(b){ b.onclick=function(){ size=+b.getAttribute('data-size'); toast(b.textContent); }; });
-  Array.prototype.forEach.call(document.querySelectorAll('[data-mode]'), function(b){ b.onclick=function(){ mode=b.getAttribute('data-mode'); Array.prototype.forEach.call(document.querySelectorAll('[data-mode]'),function(x){x.classList.toggle('sel',x===b);}); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-size]'), function(b){ b.onclick = function(){ pw = +b.getAttribute('data-size'); toast(b.textContent); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-mode]'), function(b){ b.onclick = function(){ dmode = b.getAttribute('data-mode'); Array.prototype.forEach.call(document.querySelectorAll('[data-mode]'), function(x){ x.classList.toggle('sel', x===b); }); }; });
   function redraw(){
-    ctx.fillStyle='#14161b'; ctx.fillRect(0,0,cv.width,cv.height);
-    ctx.lineCap='round'; ctx.lineJoin='round';
-    strokes.forEach(function(s){ ctx.strokeStyle=s.c; ctx.lineWidth=s.w; ctx.beginPath(); s.p.forEach(function(p,i){ if(i) ctx.lineTo(p[0],p[1]); else ctx.moveTo(p[0],p[1]); }); if (s.p.length===1) ctx.lineTo(s.p[0][0]+0.1,s.p[0][1]); ctx.stroke(); });
+    cx.fillStyle = '#14161b'; cx.fillRect(0,0,cv.width,cv.height);
+    cx.lineCap = 'round'; cx.lineJoin = 'round';
+    strokes.forEach(function(st){ cx.strokeStyle = st.c; cx.lineWidth = st.w; cx.beginPath(); st.p.forEach(function(q,i){ if (i) cx.lineTo(q[0],q[1]); else cx.moveTo(q[0],q[1]); }); if (st.p.length===1) cx.lineTo(st.p[0][0]+0.1, st.p[0][1]); cx.stroke(); });
   }
-  function pt(e){ var r=cv.getBoundingClientRect(); return [(e.clientX-r.left)*cv.width/r.width, (e.clientY-r.top)*cv.height/r.height]; }
-  cv.addEventListener('pointerdown', function(e){ e.preventDefault(); cv.setPointerCapture(e.pointerId); cur={c:color,w:size,p:[pt(e)]}; strokes.push(cur); redraw(); });
-  cv.addEventListener('pointermove', function(e){ if(!cur) return; cur.p.push(pt(e)); redraw(); });
-  cv.addEventListener('pointerup', function(){ cur=null; });
-  $('undo').onclick=function(){ strokes.pop(); redraw(); };
-  $('clear').onclick=function(){ strokes=[]; redraw(); };
+  function cpt(e){ var r = cv.getBoundingClientRect(); return [(e.clientX-r.left)*cv.width/r.width, (e.clientY-r.top)*cv.height/r.height]; }
+  cv.addEventListener('pointerdown', function(e){ e.preventDefault(); cv.setPointerCapture(e.pointerId); cur = {c:pen, w:pw, p:[cpt(e)]}; strokes.push(cur); redraw(); });
+  cv.addEventListener('pointermove', function(e){ if (!cur) return; cur.p.push(cpt(e)); redraw(); });
+  cv.addEventListener('pointerup', function(){ cur = null; });
+  $('undo').onclick = function(){ strokes.pop(); redraw(); };
+  $('clearDraw').onclick = function(){ strokes = []; redraw(); };
   redraw();
-  $('openDraw').onclick=function(){ $('drawCard').classList.toggle('hidden'); };
-  $('sendDraw').onclick=function(){
+  $('openDraw').onclick = function(){ $('drawCard').classList.toggle('hidden'); };
+  $('sendDraw').onclick = function(){
     if (!strokes.length) { toast('הציור ריק'); return; }
-    var b=this; b.disabled=true;
-    new Promise(function(res){ cv.toBlob(res,'image/png'); }).then(function(blob){ return blob.arrayBuffer(); })
-      .then(function(buf){ var id=rid(); return sendFile({t:'draw', id:id, mode:mode}, new Uint8Array(buf)).then(function(){ remember(id,'ציור'); }); })
-      .then(function(){ toast('הציור נשלח'); strokes=[]; redraw(); $('drawCard').classList.add('hidden'); })
-      .catch(function(){ toast('השליחה נכשלה'); }).then(function(){ b.disabled=false; });
+    if (!myName()) { toast('קודם בחר שם למעלה'); return; }
+    var b = this; b.disabled = true;
+    new Promise(function(res){ cv.toBlob(res, 'image/png'); }).then(function(blob){ return sendImage('draw', blob, dmode); })
+      .then(function(){ toast('הציור נשלח'); strokes = []; redraw(); $('drawCard').classList.add('hidden'); })
+      .catch(function(){ toast('השליחה נכשלה'); }).then(function(){ b.disabled = false; });
   };
 
-  // ---- remote ----
-  Array.prototype.forEach.call(document.querySelectorAll('[data-k]'), function(b){
-    b.addEventListener('click', function(){ send({t:'key', code:+b.getAttribute('data-k')}).catch(function(){ toast('אין חיבור'); }); if (navigator.vibrate) navigator.vibrate(8); });
-  });
-  Array.prototype.forEach.call(document.querySelectorAll('[data-act]'), function(b){
-    b.onclick=function(){ send({t:'act', a:b.getAttribute('data-act')}).then(function(){ toast('בוצע'); }).catch(function(){ toast('אין חיבור'); }); };
-  });
+  // ---- away: TV status, and jump to the direct connection when we're actually home ----
+  var tvStatus = null, homeChecked = false;
+  function onStatus(o){
+    if (tvStatus && o.at < tvStatus.at) return;
+    tvStatus = o;
+    if (CLOUD && !homeChecked) { homeChecked = true; maybeGoLocal(); }
+  }
+  function maybeGoLocal(){
+    var st = tvStatus;
+    if (!st || sessionStorage.getItem('stay')) return;
+    if (Date.now() - st.at > 20*60000 || !st.pub || !st.local) return;
+    fetch('https://api.ipify.org').then(function(r){ return r.text(); }).then(function(ip){
+      if (ip.trim() !== st.pub) return;
+      $('homeNote').classList.remove('hidden');
+      var tm = setTimeout(function(){ location.href = 'http://' + st.local + ':8080/?k=' + encodeURIComponent(st.k); }, 1000);
+      $('stayHere').onclick = function(){ clearTimeout(tm); sessionStorage.setItem('stay','1'); $('homeNote').classList.add('hidden'); };
+    }).catch(function(){});
+  }
+  if (CLOUD && T && SEC) {
+    startOut().then(function(){ rawSend({t:'ping'}).catch(function(){}); });
+    fetch(NTFY + T + '-o/json?poll=1&since=30m').then(function(r){ return r.text(); }).then(function(txt){
+      txt.split('\n').filter(Boolean).forEach(function(l){ try { var e = JSON.parse(l); if (e.event === 'message') onOut(e); } catch(x){} });
+    }).catch(function(){});
+  }
 
-  // ---- tabs ----
+  // ---- wiring ----
+  $('intervalSlider').oninput = function(e){ window._dragInterval = true; $('intervalVal').textContent = intervalLabel(INTERVALS[+e.target.value]); };
+  $('intervalSlider').onchange = function(e){ window._dragInterval = false; save({intervalSec: INTERVALS[+e.target.value]}); };
+  $('timerSlider').oninput = function(e){ window._dragTimer = true; $('timerVal').textContent = minutesLabel(+e.target.value); };
+  $('timerSlider').onchange = function(e){
+    var m = +e.target.value; window._dragTimer = false;
+    post('/api/tools',{action:'timer',minutes:m}).then(function(){ toast(m ? 'המסך ייכבה בעוד ' + minutesLabel(m) : 'הטיימר בוטל'); load(); });
+  };
+  $('saverSw').onchange = function(e){
+    var on = e.target.checked; window._savingSaver = true;
+    post('/api/tools',{action:'screensaver',on:on}).then(function(r){
+      window._savingSaver = false;
+      if (r.ok === false || r.error) { e.target.checked = !on; toast(r.error || 'לא הצליח'); }
+      else toast(on ? 'שומר המסך: התמונות שלך' : 'שומר המסך הוחזר לברירת המחדל');
+      load();
+    });
+  };
+
+  $('typeForm').onsubmit = function(e){
+    e.preventDefault();
+    var v = $('typeInput').value;
+    if (!v) return;
+    post('/api/type', {text: v}).then(function(r){
+      if (r.ok) { $('typeInput').value=''; toast('נשלח'); } else toast(r.error || 'לא הצליח');
+    }).catch(function(){ toast('אין חיבור'); });
+  };
+
+  $('tSleep').onclick = function(){ post('/api/tools',{action:'sleep'}).then(function(){ toast('מכבה מסך'); }); };
+  $('tTrim').onclick = function(){ toast('מנקה…'); post('/api/tools',{action:'trim'}).then(function(r){ toast(r.ok===false?(r.error||'שגיאה'):'פונו '+(r.freedMb||0)+' MB'); load(); }); };
+  $('tReboot').onclick = function(){ if (confirm('להפעיל מחדש את הטלוויזיה?')) post('/api/tools',{action:'reboot'}).then(function(){ toast('מפעיל מחדש…'); }); };
+
+  $('updSave').onclick = function(){
+    var t = $('updToken').value.trim();
+    if (t.length < 20) { toast('הטוקן נראה קצר מדי'); return; }
+    post('/api/update', {token: t}).then(function(r){ renderUpdate(r.update); toast('נשמר – בודק עדכונים'); setTimeout(load, 5000); });
+  };
+  $('updCheck').onclick = function(){ post('/api/update').then(function(r){ renderUpdate(r.update); toast('בודק…'); setTimeout(load, 5000); }); };
+  $('nextBtn').onclick = function(){ post('/api/next').then(function(){ toast('מחליף תמונה'); setTimeout(load, 2500); }); };
+  $('allToggle').onclick = function(){ var a=$('allApps'); a.classList.toggle('hidden'); if(!a.classList.contains('hidden')) renderAll(); };
+  $('shuffle').onchange = function(e){ save({shuffle:e.target.checked}); };
+  $('kenBurns').onchange = function(e){ save({kenBurns:e.target.checked}); };
+  $('albumSave').onclick = function(){
+    var v = $('albumInput').value.trim();
+    if (!/icloud\.com\/(shared\/album\/|sharedalbum)/.test(v)) { toast('צריך קישור לאלבום משותף מ-iCloud'); return; }
+    window._changing = false; save({albumUrl:v}); toast('מתחבר לאלבום…'); setTimeout(load, 4000);
+  };
+  $('albumChange').onclick = function(){ window._changing = true; $('albumInput').value = S.settings.albumUrl; render(); };
+  $('syncBtn').onclick = function(){ post('/api/sync').then(function(){ toast('מסנכרן…'); setTimeout(load, 4000); }); };
+
   Array.prototype.forEach.call(document.querySelectorAll('nav button'), function(b){
-    b.onclick=function(){
-      var tab=b.getAttribute('data-tab');
+    b.onclick = function(){
+      tab = b.getAttribute('data-tab');
       Array.prototype.forEach.call(document.querySelectorAll('nav button'), function(x){ x.classList.toggle('sel', x===b); });
-      ['send','remote'].forEach(function(t){ $('tab-'+t).classList.toggle('hidden', t!==tab); });
+      ['remote','send','photos','apps','tools'].forEach(function(t){ $('tab-'+t).classList.toggle('hidden', t!==tab); });
+      window.scrollTo(0,0); load();
     };
   });
+
+  if (CLOUD ? !(T && SEC) : !K) $('nokey').classList.remove('hidden');
+  load();
+  setInterval(function(){ if (!document.hidden) load(); }, CLOUD ? 45000 : 15000);
 })();
 </script>
 </body>
