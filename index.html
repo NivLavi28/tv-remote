@@ -134,12 +134,7 @@ canvas{width:100%;aspect-ratio:16/9;border-radius:16px;background:#14161b;border
       <h1 id="name">הטלוויזיה</h1>
       <div class="status"><span class="dot" id="dot"></span><span id="conn">מתחבר…</span></div>
     </div>
-  </div>
-
-  <div id="homeNote" class="card hidden">
-    <b>נראה שאתה בבית</b>
-    <p class="small" style="margin:6px 0 10px">עובר לחיבור הישיר לטלוויזיה (מהיר יותר)…</p>
-    <button id="stayHere">להישאר כאן</button>
+    <label class="modesw" aria-label="חיבור ישיר בבית"><span>בבית</span><span class="sw"><input type="checkbox" id="homeSw"><span></span></span></label>
   </div>
 
   <div id="nokey" class="card hidden">
@@ -883,24 +878,32 @@ canvas{width:100%;aspect-ratio:16/9;border-radius:16px;background:#14161b;border
       .catch(function(){ toast('השליחה נכשלה'); }).then(function(){ b.disabled = false; });
   };
 
-  // ---- away: TV status, and jump to the direct connection when we're actually home ----
-  var tvStatus = null, homeChecked = false;
+  // ---- "בבית" switch: on = direct connection over Wi-Fi (TV's IP), off = through the internet ----
+  var tvStatus = null;
   function onStatus(o){
     if (tvStatus && o.at < tvStatus.at) return;
     tvStatus = o;
-    if (CLOUD && !homeChecked) { homeChecked = true; maybeGoLocal(); }
+    try { if (o.local) localStorage.setItem('local', o.local); if (o.k) localStorage.setItem('k', o.k); } catch(e) {}
   }
-  function maybeGoLocal(){
-    var st = tvStatus;
-    if (!st || sessionStorage.getItem('stay')) return;
-    if (Date.now() - st.at > 20*60000 || !st.pub || !st.local) return;
-    fetch('https://api.ipify.org').then(function(r){ return r.text(); }).then(function(ip){
-      if (ip.trim() !== st.pub) return;
-      $('homeNote').classList.remove('hidden');
-      var tm = setTimeout(function(){ location.href = 'http://' + st.local + ':8080/?k=' + encodeURIComponent(st.k); }, 1000);
-      $('stayHere').onclick = function(){ clearTimeout(tm); sessionStorage.setItem('stay','1'); $('homeNote').classList.add('hidden'); };
-    }).catch(function(){});
-  }
+  $('homeSw').checked = !CLOUD;
+  $('homeSw').onchange = function(){
+    var sw = this;
+    if (CLOUD && sw.checked) {
+      var ip = (tvStatus && tvStatus.local) || localStorage.getItem('local');
+      var k = (tvStatus && tvStatus.k) || K || localStorage.getItem('k');
+      if (!ip || !k) {
+        sw.checked = false;
+        toast('עוד לא קיבלתי את כתובת הטלוויזיה – נסה שוב בעוד רגע');
+        if (T && SEC) rawSend({t:'ping'}).catch(function(){});
+        return;
+      }
+      location.href = 'http://' + ip + ':8080/?k=' + encodeURIComponent(k);
+    } else if (!CLOUD && !sw.checked) {
+      var url = (S && S.cloud && S.cloud.url) || 'https://nivlavi28.github.io/tv-remote/';
+      if (!T || !SEC) { sw.checked = true; toast('אין עדיין פרטי חיבור מהטלוויזיה'); return; }
+      location.href = url + '#t=' + encodeURIComponent(T) + '&s=' + encodeURIComponent(SEC);
+    }
+  };
   if (CLOUD && T && SEC) {
     startOut().then(function(){ rawSend({t:'ping'}).catch(function(){}); });
     fetch(NTFY + T + '-o/json?poll=1&since=30m').then(function(r){ return r.text(); }).then(function(txt){
