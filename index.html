@@ -342,6 +342,7 @@ canvas{width:100%;aspect-ratio:16/9;border-radius:16px;background:#14161b;border
     <div class="card">
       <h2>פעולות</h2>
       <div class="list">
+        <button id="tCloseAll" class="primary">סגור את כל האפליקציות הפתוחות</button>
         <button id="tSleep">כבה מסך עכשיו</button>
         <button id="tTrim">נקה זיכרון מטמון של כל האפליקציות</button>
         <button id="tReboot">הפעל מחדש את הטלוויזיה</button>
@@ -907,6 +908,14 @@ canvas{width:100%;aspect-ratio:16/9;border-radius:16px;background:#14161b;border
   }
 
   // ---- wiring ----
+  $('tCloseAll').onclick = function(){
+    var b = this; b.disabled = true; toast('סוגר…');
+    post('/api/tools', {action:'closeAll'}).then(function(r){
+      if (r.ok === false || r.error) { toast(r.error || 'לא הצליח'); return; }
+      var c = r.closed || [];
+      toast(c.length ? ('נסגרו ' + c.length + ': ' + c.slice(0,3).join(', ') + (c.length > 3 ? '…' : '')) : 'לא היו אפליקציות פתוחות');
+    }).catch(function(){ toast('לא הצליח'); }).then(function(){ b.disabled = false; });
+  };
   $('refreshBtn').onclick = function(){ location.reload(); };
   $('intervalSlider').oninput = function(e){ window._dragInterval = true; $('intervalVal').textContent = intervalLabel(INTERVALS[+e.target.value]); };
   $('intervalSlider').onchange = function(e){ window._dragInterval = false; save({intervalSec: INTERVALS[+e.target.value]}); };
