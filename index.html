@@ -533,7 +533,7 @@ canvas{width:100%;aspect-ratio:16/9;border-radius:16px;background:#14161b;border
       return r.json();
     });
   }
-  function post(path, body){ return api(path, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body||{})}); }
+  function post(path, body){ return api(path, {method:'POST', headers:{'Content-Type':'application/json; charset=utf-8'}, body: JSON.stringify(body||{})}); }
   function upload(path, blob, params){
     if (CLOUD) return blob.arrayBuffer().then(function(buf){ return rpc('POST', path, {}, params, new Uint8Array(buf)); })
       .then(function(r){ return JSON.parse(new TextDecoder().decode(r.bytes)); });
