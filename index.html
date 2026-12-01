@@ -364,12 +364,13 @@ canvas{width:100%;aspect-ratio:16/9;border-radius:16px;background:#14161b;border
 (function(){
   // Same page runs in two places: on the TV (http://tv.local:8080, at home) and on GitHub Pages (https, from anywhere).
   var CLOUD = location.protocol === 'https:';
-  var NTFY = 'https://ntfy.sh/';
   var qs = new URLSearchParams(location.search);
   var frag = new URLSearchParams(location.hash.slice(1));
   var K = qs.get('k'), T = frag.get('t'), SEC = frag.get('s');
   try {
     if (K) localStorage.setItem('k', K); else K = localStorage.getItem('k');
+    if (frag.get('ip')) localStorage.setItem('local', frag.get('ip'));
+    if (frag.get('k')) { K = frag.get('k'); localStorage.setItem('k', K); }
     if (T && SEC) { localStorage.setItem('t', T); localStorage.setItem('s', SEC); history.replaceState(null, '', location.pathname + location.search); }
     else { T = localStorage.getItem('t'); SEC = localStorage.getItem('s'); }
   } catch(e) {}
@@ -394,51 +395,119 @@ canvas{width:100%;aspect-ratio:16/9;border-radius:16px;background:#14161b;border
   function rid(){ return Math.random().toString(36).slice(2,10); }
   function myName(){ try { return localStorage.getItem('name') || ''; } catch(e) { return ''; } }
 
-  function rawSend(cmd){
-    cmd.from = myName() || 'מישהו';
-    return encJson(cmd).then(function(body){ return fetch(NTFY + T, {method:'POST', body: body}); })
-      .then(function(r){ if (!r.ok) throw new Error(r.status); return r; });
+  // ---- away channel: tiny MQTT-over-WebSocket client, connected to two public brokers at once ----
+  var BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'];
+  var BASE = 'tvh/' + T;
+  var te = new TextEncoder();
+  function mStr(x){ var b = typeof x === 'string' ? te.encode(x) : x, o = new Uint8Array(2 + b.length); o[0] = b.length >> 8; o[1] = b.length & 255; o.set(b, 2); return o; }
+  function mPkt(h, parts){
+    var len = 0; parts.forEach(function(p){ len += p.length; });
+    var hd = [h], l = len; do { var d = l % 128; l = Math.floor(l / 128); if (l > 0) d |= 128; hd.push(d); } while (l > 0);
+    var o = new Uint8Array(hd.length + len), off = hd.length; o.set(hd);
+    parts.forEach(function(p){ o.set(p, off); off += p.length; });
+    return o;
   }
-  function rawSendFile(cmd, bytes){
-    cmd.from = myName() || 'מישהו';
-    return Promise.all([encJson(cmd), enc(bytes)]).then(function(x){
-      return fetch(NTFY + T, {method:'PUT', body: new Blob([x[1]]), headers:{'X-Filename':'x.bin', 'X-Message': x[0]}});
-    }).then(function(r){ if (!r.ok) throw new Error(r.status); return r; });
+  function Broker(url){
+    var me = this; me.url = url; me.up = false; me.st = null; me.ws = null; me.wait = [];
+    var buf = new Uint8Array(0), ping = null, retry = 1000;
+    me.connect = function(){
+      if (me.ws) return;
+      var ws; try { ws = new WebSocket(url, 'mqtt'); } catch(e) { return; }
+      me.ws = ws; ws.binaryType = 'arraybuffer';
+      ws.onopen = function(){
+        ws.send(mPkt(0x10, [mStr('MQTT'), new Uint8Array([4, 2, 0, 30]), mStr('p' + rid() + rid())]));
+      };
+      ws.onmessage = function(e){
+        var d = new Uint8Array(e.data), n = new Uint8Array(buf.length + d.length); n.set(buf); n.set(d, buf.length); buf = n;
+        for (;;) {
+          if (buf.length < 2) return;
+          var i = 1, len = 0, mul = 1, b;
+          do { if (i >= buf.length) return; b = buf[i++]; len += (b & 127) * mul; mul *= 128; } while (b & 128);
+          if (buf.length < i + len) return;
+          var h = buf[0], body = buf.subarray(i, i + len); buf = buf.slice(i + len);
+          var type = h >> 4;
+          if (type === 2) {
+            if (body[1] !== 0) { ws.close(); return; }
+            ws.send(mPkt(0x82, [new Uint8Array([0, 1]), mStr(BASE + '/out'), new Uint8Array([0]), mStr(BASE + '/st'), new Uint8Array([0])]));
+            me.up = true; retry = 1000;
+            ping = setInterval(function(){ try { ws.send(new Uint8Array([0xC0, 0])); } catch(x){} }, 20000);
+            var w = me.wait; me.wait = []; w.forEach(function(f){ f(); });
+            netChanged();
+          } else if (type === 3) {
+            var tl = (body[0] << 8) | body[1], topic = new TextDecoder().decode(body.subarray(2, 2 + tl));
+            var q = (h >> 1) & 3, payload = body.slice(2 + tl + (q ? 2 : 0));
+            onIncoming(me, topic, payload);
+          }
+        }
+      };
+      ws.onclose = ws.onerror = function(){
+        if (me.ws !== ws) return;
+        me.ws = null; me.up = false; buf = new Uint8Array(0); clearInterval(ping);
+        netChanged();
+        if (!document.hidden) setTimeout(me.connect, retry);
+        retry = Math.min(retry * 2, 15000);
+      };
+    };
+    me.send = function(topic, bytes){ me.ws.send(mPkt(0x30, [mStr(topic), bytes])); };
   }
-
-  // Replies/status/reactions from the TV arrive on <topic>-o.
-  var pending = {}, outReady = null, reacts = {};
+  var brokers = [];
   function startOut(){
-    if (outReady || !T || !SEC) return outReady || Promise.resolve();
-    outReady = new Promise(function(res){
-      try {
-        var es = new EventSource(NTFY + T + '-o/sse');
-        es.onopen = function(){ res(); };
-        es.onmessage = function(e){ try { var ev = JSON.parse(e.data); if (ev.event === 'message') onOut(ev); } catch(x){} };
-      } catch(e) {}
-      setTimeout(res, 3000);
-    });
-    return outReady;
+    if (!CLOUD || !T || !SEC) return;
+    if (!brokers.length) brokers = BROKERS.map(function(u){ return new Broker(u); });
+    brokers.forEach(function(b){ b.connect(); });
   }
-  function onOut(ev){
-    decBytes(fromB64(ev.message)).then(function(u){
+  // Prefer a broker where the TV says it's online; otherwise any connected one.
+  function best(){
+    var up = brokers.filter(function(b){ return b.up; });
+    return up.filter(function(b){ return b.st && b.st.online; })[0] || up[0] || null;
+  }
+  function viaBroker(){
+    startOut();
+    var b = best(); if (b) return Promise.resolve(b);
+    return new Promise(function(res, rej){
+      var done = false;
+      brokers.forEach(function(x){ x.wait.push(function(){ if (!done) { done = true; res(best() || x); } }); });
+      setTimeout(function(){ if (!done) { done = true; rej(new Error('net')); } }, 8000);
+    });
+  }
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) startOut(); });
+
+  function rawSend(cmd){
+    cmd.from = myName() || 'מישהו'; cmd.at = Date.now();
+    return Promise.all([viaBroker(), enc(te.encode(JSON.stringify(cmd)))]).then(function(x){ x[0].send(BASE + '/in', x[1]); });
+  }
+  function rawSendFile(cmd, bytes){ cmd.data = toB64(bytes); return rawSend(cmd); }
+
+  // Replies, reactions and the TV's (retained) status arrive on /out and /st.
+  var pending = {}, reacts = {};
+  function onIncoming(br, topic, payload){
+    decBytes(payload).then(function(u){
       var o = JSON.parse(new TextDecoder().decode(u));
       if (o.t === 'res' && pending[o.id]) {
         var pr = pending[o.id]; delete pending[o.id];
-        var got = o.att ? fetch(ev.attachment.url).then(function(r){ return r.arrayBuffer(); }).then(function(b){ return decBytes(new Uint8Array(b)); })
-                        : Promise.resolve(fromB64(o.b64 || ''));
-        got.then(function(bytes){ pr.res({status:o.s, mime:o.mime, bytes:bytes}); }, pr.rej);
+        pr.res({status:o.s, mime:o.mime, bytes:fromB64(o.b64 || '')});
       } else if (o.t === 'react') { reacts[o.ref] = o.e; renderRecent(); }
-      else if (o.t === 'status') onStatus(o);
+      else if (o.t === 'status') { br.st = o; onStatus(o); netChanged(); }
     }).catch(function(){});
   }
   function rpc(m, p, b, params, fileBytes){
-    return startOut().then(function(){ return new Promise(function(res, rej){
+    return new Promise(function(res, rej){
       var id = rid(); pending[id] = {res:res, rej:rej};
-      setTimeout(function(){ if (pending[id]) { delete pending[id]; rej(new Error('timeout')); } }, 20000);
+      setTimeout(function(){ if (pending[id]) { delete pending[id]; rej(new Error('timeout')); } }, 15000);
       var cmd = {t:'rpc', id:id, m:m, p:p, b:b||{}, params:params||{}};
       (fileBytes ? rawSendFile(cmd, fileBytes) : rawSend(cmd)).catch(function(e){ delete pending[id]; rej(e); });
-    }); });
+    });
+  }
+  // Connection line while away: server reachable? TV online?
+  function netChanged(){
+    if (!CLOUD || S && $('dot').classList.contains('on') && best() && best().st && best().st.online) return;
+    var up = brokers.some(function(b){ return b.up; });
+    var online = brokers.some(function(b){ return b.st && b.st.online; });
+    var known = brokers.some(function(b){ return b.st; });
+    if (!up) $('conn').textContent = 'מתחבר…';
+    else if (known && !online) { $('dot').classList.remove('on'); $('conn').textContent = 'הטלוויזיה לא מחוברת – אולי כבויה או בלי אינטרנט'; }
+    else if (online && !S) $('conn').textContent = 'הטלוויזיה מחוברת · טוען…';
+    if (online && !S) load();
   }
 
   function api(path, opts){
@@ -481,7 +550,7 @@ canvas{width:100%;aspect-ratio:16/9;border-radius:16px;background:#14161b;border
           res(url);
         }).catch(rej).then(function(){ imgActive--; var n = imgWait.shift(); if (n) n(); });
       }
-      if (imgActive < 3) run(); else imgWait.push(run);
+      if (imgActive < (CLOUD ? 6 : 3)) run(); else imgWait.push(run);
     });
   }
   function hydrate(root){
@@ -495,21 +564,26 @@ canvas{width:100%;aspect-ratio:16/9;border-radius:16px;background:#14161b;border
   function esc(s){ return String(s).replace(/[&<>"']/g, function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
   function label(pkg){ for (var i=0;i<S.apps.length;i++) if (S.apps[i].pkg===pkg) return S.apps[i].label; return pkg; }
 
+  var loadingP = null;
   function load(){
-    return api('/api/state').then(function(s){
+    if (loadingP) return loadingP;
+    return loadingP = api('/api/state').then(function(s){
       S = s;
       $('dot').classList.add('on'); $('conn').textContent = CLOUD ? 'מחובר דרך האינטרנט' : 'מחובר · בבית';
       if (!CLOUD && s.cloud && (!T || T !== s.cloud.t)) {
         T = s.cloud.t; SEC = s.cloud.s; keyP = null;
         try { localStorage.setItem('t', T); localStorage.setItem('s', SEC); } catch(e) {}
       }
-      startOut();
       $('name').textContent = s.settings.deviceName;
       if (s.remote && s.remote.status !== 'READY') showRemote(s.remote); else showRemote(null);
       render();
     }).catch(function(e){
-      if (e.message !== 'key') { $('dot').classList.remove('on'); $('conn').textContent = CLOUD ? 'הטלוויזיה לא עונה – אולי היא כבויה' : 'לא מחובר – בדוק שהטלפון באותו Wi-Fi'; }
-    });
+      if (e.message === 'key') return;
+      $('dot').classList.remove('on');
+      if (!CLOUD) { $('conn').textContent = 'לא מחובר – בדוק שהטלפון באותו Wi-Fi'; return; }
+      var offline = brokers.some(function(b){ return b.st; }) && !brokers.some(function(b){ return b.st && b.st.online; });
+      $('conn').textContent = e.message === 'net' ? 'אין חיבור לאינטרנט' : offline ? 'הטלוויזיה לא מחוברת – אולי כבויה או בלי אינטרנט' : 'הטלוויזיה לא עונה – מנסה שוב…';
+    }).then(function(){ loadingP = null; });
   }
 
   function appButton(pkg){
@@ -901,15 +975,10 @@ canvas{width:100%;aspect-ratio:16/9;border-radius:16px;background:#14161b;border
     } else if (!CLOUD && !sw.checked) {
       var url = (S && S.cloud && S.cloud.url) || 'https://nivlavi28.github.io/tv-remote/';
       if (!T || !SEC) { sw.checked = true; toast('אין עדיין פרטי חיבור מהטלוויזיה'); return; }
-      location.href = url + '#t=' + encodeURIComponent(T) + '&s=' + encodeURIComponent(SEC);
+      location.href = url + '#t=' + encodeURIComponent(T) + '&s=' + encodeURIComponent(SEC) + '&ip=' + encodeURIComponent(location.hostname) + '&k=' + encodeURIComponent(K || '');
     }
   };
-  if (CLOUD && T && SEC) {
-    startOut().then(function(){ rawSend({t:'ping'}).catch(function(){}); });
-    fetch(NTFY + T + '-o/json?poll=1&since=30m').then(function(r){ return r.text(); }).then(function(txt){
-      txt.split('\n').filter(Boolean).forEach(function(l){ try { var e = JSON.parse(l); if (e.event === 'message') onOut(e); } catch(x){} });
-    }).catch(function(){});
-  }
+  if (CLOUD && T && SEC) startOut();
 
   // ---- wiring ----
   $('tCloseAll').onclick = function(){
@@ -980,7 +1049,7 @@ canvas{width:100%;aspect-ratio:16/9;border-radius:16px;background:#14161b;border
 
   if (CLOUD ? !(T && SEC) : !K) $('nokey').classList.remove('hidden');
   load();
-  setInterval(function(){ if (!document.hidden) load(); }, CLOUD ? 45000 : 15000);
+  setInterval(function(){ if (!document.hidden) load(); }, CLOUD ? 20000 : 15000);
 })();
 </script>
 </body>
